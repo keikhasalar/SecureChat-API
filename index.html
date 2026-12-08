@@ -4,225 +4,425 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SecureChat</title>
+<title>SECURECHAT // MESSENGER</title>
 <style>
+:root {
+  --bg:#080b0a;
+  --panel:#101613;
+  --panel2:#151e19;
+  --green:#00e676;
+  --green2:#00b85c;
+  --text:#e8f5ed;
+  --muted:#789083;
+  --border:#203329;
+}
 *{box-sizing:border-box}
 body{
- margin:0;background:#0b1120;color:#e5e7eb;
- font-family:Tahoma,Arial,sans-serif;
- display:flex;justify-content:center;align-items:center;
- min-height:100vh;padding:15px
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Segoe UI,Tahoma,sans-serif;height:100vh;
+  overflow:hidden;
 }
-.app{
- width:100%;max-width:950px;height:85vh;min-height:500px;
- background:#111c30;border:1px solid #263752;
- border-radius:18px;display:flex;overflow:hidden;
- box-shadow:0 15px 50px #0008
-}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{display:flex;height:100vh;width:100%}
 .sidebar{
- width:250px;background:#0d1729;padding:20px;
- border-left:1px solid #263752
+  width:320px;background:var(--panel);
+  border-left:1px solid var(--border);
+  display:flex;flex-direction:column;flex-shrink:0;
 }
-.logo{font-size:25px;font-weight:bold;color:#38bdf8}
-.subtitle{font-size:12px;color:#94a3b8;margin-top:8px}
-.myid{
- background:#1e293b;padding:12px;border-radius:10px;
- margin-top:25px;font-size:12px;overflow-wrap:anywhere
+.brand{
+  padding:23px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
 }
-button{
- background:#0284c7;color:white;border:0;border-radius:9px;
- padding:11px 15px;cursor:pointer;font-size:13px
+.logo{
+  width:38px;height:38px;border-radius:11px;
+  background:var(--green);color:#001b0d;
+  display:grid;place-items:center;font-weight:900;font-size:21px;
 }
-button:hover{background:#0369a1}
-.sidebar button{width:100%;margin-top:12px}
-.danger{background:#991b1b}
-.danger:hover{background:#7f1d1d}
+.brand h2{font-size:17px;letter-spacing:2px;margin:0}
+.brand small{color:var(--green);font-size:10px;letter-spacing:2px}
+.profile{
+  margin:15px;padding:13px;background:var(--panel2);
+  border:1px solid var(--border);border-radius:12px;
+  display:flex;align-items:center;gap:10px;
+}
+.avatar{
+  width:38px;height:38px;border-radius:50%;
+  background:#17452d;color:var(--green);
+  display:grid;place-items:center;font-weight:bold;
+}
+.profile-info{flex:1;min-width:0}
+.profile-info strong{display:block;font-size:13px}
+.profile-info small{color:var(--green);font-size:10px}
+.section-title{
+  padding:13px 18px 8px;color:var(--muted);
+  font-size:11px;letter-spacing:1px;
+}
+.actions{padding:0 15px;display:flex;gap:8px}
+.btn{
+  border:1px solid var(--border);background:var(--panel2);
+  color:var(--text);padding:10px;border-radius:9px;
+}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:var(--green);color:#001b0d;border:0;font-weight:bold}
+.btn.primary:hover{background:#42f59a}
+.actions .btn{flex:1;font-size:12px}
+.chat-list{overflow-y:auto;flex:1;padding:8px}
+.chat-item{
+  display:flex;align-items:center;gap:11px;
+  padding:12px;border-radius:10px;cursor:pointer;
+  border:1px solid transparent;margin-bottom:4px;
+}
+.chat-item:hover,.chat-item.active{
+  background:var(--panel2);border-color:var(--border);
+}
+.chat-item.active{border-right:3px solid var(--green)}
+.chat-info{flex:1;min-width:0}
+.chat-info strong{font-size:13px;display:block}
+.chat-info small{font-size:11px;color:var(--muted)}
+.sidebar-footer{
+  padding:14px;border-top:1px solid var(--border);
+  color:var(--muted);font-size:10px;text-align:center;
+}
 .main{flex:1;display:flex;flex-direction:column;min-width:0}
-.header{
- padding:18px;border-bottom:1px solid #263752;
- font-weight:bold;display:flex;justify-content:space-between
+.topbar{
+  height:75px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 22px;gap:12px;
+  background:#0b100d;
 }
-.status{font-size:11px;color:#fbbf24;font-weight:normal}
-.messages{flex:1;padding:20px;overflow-y:auto}
-.welcome{text-align:center;color:#94a3b8;margin-top:80px}
+.top-info{flex:1}
+.top-info strong{display:block;font-size:15px}
+.top-info small{color:var(--muted);font-size:11px}
+.status{color:var(--green);font-size:11px}
+.messages{
+  flex:1;overflow-y:auto;padding:25px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.welcome{
+  margin:auto;text-align:center;color:var(--muted);
+}
+.welcome .big-logo{
+  width:75px;height:75px;margin:0 auto 18px;
+  display:grid;place-items:center;border-radius:22px;
+  background:#102c1c;color:var(--green);font-size:36px;
+  border:1px solid #245a39;
+}
+.welcome h2{color:var(--text);font-size:20px}
+.welcome p{font-size:12px;line-height:2}
 .message{
- background:#1e293b;padding:12px 15px;border-radius:12px;
- margin:10px 0;max-width:85%;overflow-wrap:anywhere
+  max-width:min(70%,520px);padding:12px 15px;
+  border-radius:13px;background:var(--panel2);
+  border:1px solid var(--border);align-self:flex-start;
+  overflow-wrap:anywhere;
 }
-.message.mine{background:#075985;margin-right:auto}
-.sender{font-size:11px;color:#7dd3fc;margin-bottom:6px}
-.time{font-size:10px;color:#cbd5e1;margin-top:7px;opacity:.7}
-.input-area{
- padding:15px;border-top:1px solid #263752;
- display:flex;gap:8px
+.message.mine{
+  align-self:flex-end;background:#103522;
+  border-color:#1b6740;
 }
-input{
- background:#0b1120;color:white;border:1px solid #334155;
- border-radius:9px;padding:12px;min-width:0
+.message .sender{font-size:10px;color:var(--green);margin-bottom:6px}
+.message .body{font-size:13px;line-height:1.8;white-space:pre-wrap}
+.message time{display:block;text-align:left;font-size:9px;color:var(--muted);margin-top:6px}
+.composer{
+  padding:15px 20px;background:#0b100d;
+  border-top:1px solid var(--border);
 }
-#messageInput{flex:1}
-.notice{
- color:#94a3b8;font-size:11px;text-align:center;
- padding:8px
+.composer-inner{
+  display:flex;gap:9px;align-items:center;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:8px;
 }
-@media(max-width:600px){
- .app{height:95vh}
- .sidebar{width:115px;padding:10px}
- .logo{font-size:17px}
- .myid{font-size:10px;padding:7px}
- .sidebar button{font-size:10px;padding:8px 3px}
- .header{font-size:13px;padding:12px}
+.composer input{
+  flex:1;min-width:0;background:transparent;border:0;
+  outline:0;color:var(--text);padding:9px;font-size:13px;
+}
+.icon-btn{
+  background:transparent;border:0;color:var(--muted);
+  font-size:20px;padding:7px;
+}
+.icon-btn:hover{color:var(--green)}
+.send{
+  background:var(--green);color:#001b0d;border:0;
+  border-radius:9px;padding:10px 18px;font-weight:bold;
+}
+.send:hover{background:#42f59a}
+.file-label{cursor:pointer}
+#fileInput{display:none}
+.note{text-align:center;color:#52675b;font-size:10px;margin-top:9px}
+.modal-bg{
+  position:fixed;inset:0;background:#000b;
+  display:none;place-items:center;padding:20px;z-index:10;
+}
+.modal{
+  width:min(390px,100%);background:var(--panel);
+  border:1px solid var(--border);border-radius:15px;padding:22px;
+}
+.modal h3{margin-top:0}
+.modal input{
+  width:100%;padding:12px;background:#080d0a;
+  border:1px solid var(--border);border-radius:9px;
+  color:var(--text);outline:none;margin:12px 0;
+}
+.modal input:focus{border-color:var(--green)}
+.modal-buttons{display:flex;gap:9px;margin-top:10px}
+.modal-buttons button{flex:1}
+.empty{color:var(--muted);text-align:center;font-size:12px;padding:25px}
+@media(max-width:650px){
+  .sidebar{width:78px}
+  .brand{padding:15px 10px;justify-content:center}
+  .brand h2,.brand small,.profile-info,.section-title,
+  .actions span,.chat-info,.sidebar-footer{display:none}
+  .profile{margin:10px auto;padding:6px;background:transparent;border:0}
+  .actions{padding:5px;flex-direction:column}
+  .actions .btn{font-size:17px;padding:10px 4px}
+  .chat-list{padding:4px}
+  .chat-item{padding:8px;justify-content:center}
+  .chat-item .avatar{width:40px;height:40px}
+  .topbar{padding:0 12px}
+  .messages{padding:14px}
+  .message{max-width:90%}
+  .composer{padding:10px}
 }
 </style>
 </head>
 <body>
 <div class="app">
- <aside class="sidebar">
-  <div class="logo">SecureChat</div>
-  <div class="subtitle">Private Messaging</div>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">S</div>
+      <div>
+        <h2>SECURECHAT</h2>
+        <small>PRIVATE NETWORK</small>
+      </div>
+    </div>
 
-  <div class="myid">
-   شناسه شما:
-   <div id="myId">در حال ساخت...</div>
+    <div class="profile">
+      <div class="avatar">U</div>
+      <div class="profile-info">
+        <strong>My Account</strong>
+        <small>● ONLINE</small>
+      </div>
+    </div>
+
+    <div class="section-title">MESSAGING</div>
+    <div class="actions">
+      <button class="btn primary" onclick="newChat()">＋ <span>گفتگوی جدید</span></button>
+      <button class="btn" onclick="newChat(true)">＋ <span>گروه جدید</span></button>
+    </div>
+
+    <div class="section-title">CHATS</div>
+    <div class="chat-list" id="chatList"></div>
+
+    <div class="sidebar-footer">SECURECHAT WEB CLIENT · V1.0</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="avatar" id="topAvatar">S</div>
+      <div class="top-info">
+        <strong id="chatTitle">SECURECHAT</strong>
+        <small id="chatSubtitle">پیام‌رسان خصوصی</small>
+      </div>
+      <div class="status">● LOCAL MODE</div>
+    </header>
+
+    <section class="messages" id="messages">
+      <div class="welcome">
+        <div class="big-logo">S</div>
+        <h2>Welcome to SecureChat</h2>
+        <p>یک گفتگوی جدید ایجاد کن یا از فهرست گفتگوها انتخاب کن.</p>
+      </div>
+    </section>
+
+    <footer class="composer">
+      <div class="composer-inner">
+        <label class="icon-btn file-label" title="ارسال فایل">
+          📎
+          <input id="fileInput" type="file" onchange="sendFile(event)">
+        </label>
+        <input id="messageInput" placeholder="پیام خود را بنویسید..." autocomplete="off">
+        <button class="send" onclick="sendMessage()">ارسال ➤</button>
+      </div>
+      <div class="note">پیام‌ها فعلاً فقط در همین مرورگر ذخیره می‌شوند.</div>
+    </footer>
+  </main>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle">گفتگوی جدید</h3>
+    <input id="chatName" placeholder="نام گفتگو را وارد کنید">
+    <div class="modal-buttons">
+      <button class="btn primary" onclick="createChat()">ایجاد</button>
+      <button class="btn" onclick="closeModal()">انصراف</button>
+    </div>
   </div>
-
-  <button onclick="copyId()">کپی شناسه</button>
-  <button onclick="newChat()">گفت‌وگوی جدید</button>
-  <button class="danger" onclick="clearHistory()">پاک کردن تاریخچه</button>
- </aside>
-
- <main class="main">
-  <div class="header">
-   <span>گفت‌وگوی آزمایشی</span>
-   <span class="status">ذخیره محلی فعال</span>
-  </div>
-
-  <div class="messages" id="messages"></div>
-
-  <div class="notice">
-   پیام‌ها فقط در همین مرورگر ذخیره می‌شوند.
-  </div>
-
-  <div class="input-area">
-   <input id="messageInput"
-    placeholder="پیام خود را بنویسید..."
-    onkeydown="if(event.key==='Enter')sendMessage()">
-   <button onclick="sendMessage()">ارسال</button>
-  </div>
- </main>
 </div>
 
 <script>
-const ID_KEY = "securechat_id";
-const MESSAGE_KEY = "securechat_messages";
+const STORAGE_KEY = "securechat_web_v1";
+let chats = [];
+let activeChat = null;
+let groupMode = false;
 
-let myId = localStorage.getItem(ID_KEY);
+function loadData(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if(saved && Array.isArray(saved.chats)) chats = saved.chats;
+  } catch(e) { chats = []; }
 
-if(!myId){
- myId = "SC-" +
- crypto.randomUUID().replaceAll("-","").slice(0,8).toUpperCase();
- localStorage.setItem(ID_KEY,myId);
+  if(chats.length === 0){
+    const id = "general";
+    chats = [{
+      id, name:"گفتگوی عمومی", type:"chat",
+      messages:[]
+    }];
+  }
+  activeChat = chats[0].id;
+  saveData();
+  render();
 }
 
-document.getElementById("myId").textContent = myId;
-
-function loadMessages(){
- try{
-  return JSON.parse(localStorage.getItem(MESSAGE_KEY)) || [];
- }catch(error){
-  return [];
- }
+function saveData(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify({chats}));
 }
 
-let messages = loadMessages();
+function render(){
+  renderChats();
+  renderMessages();
+}
 
-function saveMessages(){
- localStorage.setItem(MESSAGE_KEY,JSON.stringify(messages));
+function renderChats(){
+  const list = document.getElementById("chatList");
+  list.innerHTML = "";
+  chats.forEach(chat=>{
+    const item = document.createElement("div");
+    item.className = "chat-item" + (chat.id===activeChat?" active":"");
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = chat.type==="group"?"G":chat.name.charAt(0).toUpperCase();
+    const info = document.createElement("div");
+    info.className = "chat-info";
+    const title = document.createElement("strong");
+    title.textContent = chat.name;
+    const sub = document.createElement("small");
+    const last = chat.messages[chat.messages.length-1];
+    sub.textContent = last ? last.text : "هنوز پیامی وجود ندارد";
+    info.append(title,sub);
+    item.append(avatar,info);
+    item.onclick = ()=>{activeChat=chat.id;render();};
+    list.appendChild(item);
+  });
 }
 
 function renderMessages(){
- const box = document.getElementById("messages");
- box.innerHTML = "";
+  const chat = chats.find(c=>c.id===activeChat);
+  const area = document.getElementById("messages");
+  area.innerHTML = "";
+  if(!chat){
+    area.innerHTML='<div class="welcome"><h2>Welcome to SecureChat</h2></div>';
+    return;
+  }
+  document.getElementById("chatTitle").textContent=chat.name;
+  document.getElementById("chatSubtitle").textContent=
+    chat.type==="group"?"گروه":"گفتگوی خصوصی";
+  document.getElementById("topAvatar").textContent=
+    chat.type==="group"?"G":chat.name.charAt(0).toUpperCase();
 
- if(messages.length === 0){
-  const welcome = document.createElement("div");
-  welcome.className = "welcome";
-  welcome.innerHTML =
-   "<h2>به SecureChat خوش آمدید</h2>" +
-   "<p>اولین پیام خود را ارسال کنید.</p>";
-  box.appendChild(welcome);
-  return;
- }
+  if(chat.messages.length===0){
+    area.innerHTML='<div class="welcome"><div class="big-logo">S</div><h2>'+escapeHTML(chat.name)+'</h2><p>هنوز پیامی ارسال نشده است.</p></div>';
+    return;
+  }
+  chat.messages.forEach(msg=>{
+    const box=document.createElement("div");
+    box.className="message"+(msg.mine?" mine":"");
+    const sender=document.createElement("div");
+    sender.className="sender";
+    sender.textContent=msg.mine?"YOU":msg.sender;
+    const body=document.createElement("div");
+    body.className="body";
+    body.textContent=msg.text;
+    const time=document.createElement("time");
+    time.textContent=msg.time;
+    box.append(sender,body,time);
+    area.appendChild(box);
+  });
+  area.scrollTop=area.scrollHeight;
+}
 
- messages.forEach(message=>{
-  const msg = document.createElement("div");
-  msg.className = "message" + (message.mine ? " mine" : "");
-
-  const sender = document.createElement("div");
-  sender.className = "sender";
-  sender.textContent = message.sender;
-
-  const content = document.createElement("div");
-  content.textContent = message.text;
-
-  const time = document.createElement("div");
-  time.className = "time";
-  time.textContent = message.time;
-
-  msg.append(sender,content,time);
-  box.appendChild(msg);
- });
-
- box.scrollTop = box.scrollHeight;
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
 }
 
 function sendMessage(){
- const input = document.getElementById("messageInput");
- const value = input.value.trim();
-
- if(!value)return;
-
- const message = {
-  sender:"شما",
-  text:value,
-  mine:true,
-  time:new Date().toLocaleString("fa-IR")
- };
-
- messages.push(message);
- saveMessages();
- renderMessages();
-
- input.value = "";
- input.focus();
+  const input=document.getElementById("messageInput");
+  const value=input.value.trim();
+  if(!value)return;
+  const chat=chats.find(c=>c.id===activeChat);
+  if(!chat)return;
+  chat.messages.push({
+    text:value,mine:true,sender:"YOU",
+    time:new Date().toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"})
+  });
+  input.value="";
+  saveData();
+  render();
 }
 
-function copyId(){
- navigator.clipboard.writeText(myId)
- .then(()=>alert("شناسه کپی شد."))
- .catch(()=>alert("کپی خودکار انجام نشد."));
+function sendFile(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  const chat=chats.find(c=>c.id===activeChat);
+  if(!chat)return;
+  chat.messages.push({
+    text:"📎 فایل انتخاب‌شده: "+file.name+" ("+
+      Math.round(file.size/1024)+" KB) — ارسال واقعی هنوز فعال نیست.",
+    mine:true,sender:"YOU",
+    time:new Date().toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"})
+  });
+  saveData();
+  render();
+  event.target.value="";
 }
 
-function newChat(){
- const id = prompt("شناسه کاربر موردنظر را وارد کنید:");
-
- if(id && id.trim()){
-  alert("شناسه مقصد: " + id.trim() +
-   "\nارسال واقعی پیام در مرحله اتصال کاربران اضافه می‌شود.");
- }
+function newChat(group=false){
+  groupMode=group;
+  document.getElementById("modalTitle").textContent=
+    group?"ساخت گروه جدید":"گفتگوی جدید";
+  document.getElementById("chatName").value="";
+  document.getElementById("modalBg").style.display="grid";
+  document.getElementById("chatName").focus();
 }
 
-function clearHistory(){
- if(!confirm("آیا مطمئن هستید که تمام پیام‌های ذخیره‌شده پاک شوند؟")){
-  return;
- }
-
- messages = [];
- saveMessages();
- renderMessages();
+function closeModal(){
+  document.getElementById("modalBg").style.display="none";
 }
 
-renderMessages();
+function createChat(){
+  const name=document.getElementById("chatName").value.trim();
+  if(!name)return;
+  const chat={
+    id:crypto.randomUUID(),
+    name,
+    type:groupMode?"group":"chat",
+    messages:[]
+  };
+  chats.unshift(chat);
+  activeChat=chat.id;
+  saveData();
+  closeModal();
+  render();
+}
+
+document.getElementById("messageInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter")sendMessage();
+});
+document.getElementById("chatName").addEventListener("keydown",e=>{
+  if(e.key==="Enter")createChat();
+});
+
+loadData();
 </script>
 </body>
 </html>
