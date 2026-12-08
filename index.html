@@ -383,380 +383,230 @@ button{cursor:pointer}
 <script>
 const KEY="securechat_hacker_v2";
 const CODE_KEY="securechat_saved_codes_v1";
-
-let chats=[];
-let activeChat=null;
-let groupMode=false;
-let savedCodes=[];
+const POLL_MS=5000; // GitHub API rate limits: avoid polling every 2 seconds.
+let chats=[], activeChat=null, groupMode=false, savedCodes=[];
+let gh={owner:"",repo:"",username:"",token:""};
+let polling=null, busy=false, knownCommentIds=new Set();
 
 function loadData(){
  try{
-  const data=JSON.parse(localStorage.getItem(KEY));
-  if(data && Array.isArray(data.chats)) chats=data.chats;
+  const d=JSON.parse(localStorage.getItem(KEY));
+  if(d&&Array.isArray(d.chats))chats=d.chats;
  }catch(e){chats=[]}
-
  try{
-  const codes=JSON.parse(localStorage.getItem(CODE_KEY));
-  if(Array.isArray(codes))savedCodes=codes;
+  const c=JSON.parse(localStorage.getItem(CODE_KEY));
+  if(Array.isArray(c))savedCodes=c;
  }catch(e){savedCodes=[]}
-
- if(!chats.length){
-  chats=[{
-   id:"general",
-   name:"GENERAL CHANNEL",
-   type:"chat",
-   messages:[]
-  }];
+ const saved=localStorage.getItem("sc_gh_config");
+ if(saved){
+  try{
+   const c=JSON.parse(saved);
+   gh.owner=c.owner||"";gh.repo=c.repo||"";gh.username=c.username||"";
+  }catch(e){}
  }
- activeChat=chats[0].id;
- saveData();
+ gh.token=sessionStorage.getItem("sc_gh_token")||localStorage.getItem("sc_gh_token")||"";
+ activeChat=chats[0]?.id||null;
  render();
+ updateConnectionUI();
+ if(gh.token&&gh.owner&&gh.repo)connectGitHub(true);
 }
-
-function saveData(){
- localStorage.setItem(KEY,JSON.stringify({chats}));
-}
-
-function saveCodeData(){
- localStorage.setItem(CODE_KEY,JSON.stringify(savedCodes));
-}
-
-function currentChat(){
- return chats.find(c=>c.id===activeChat);
-}
-
-function render(){
- renderChats();
- renderMessages();
-}
-
+function saveData(){localStorage.setItem(KEY,JSON.stringify({chats}));}
+function saveCodeData(){localStorage.setItem(CODE_KEY,JSON.stringify(savedCodes));}
+function currentChat(){return chats.find(c=>String(c.id)===String(activeChat));}
+function render(){renderChats();renderMessages();}
 function renderChats(){
- const list=document.getElementById("chatList");
- list.innerHTML="";
-
+ const list=document.getElementById("chatList");list.innerHTML="";
  chats.forEach(chat=>{
   const item=document.createElement("div");
-  item.className="chat-item"+(chat.id===activeChat?" active":"");
-
+  item.className="chat-item"+(String(chat.id)===String(activeChat)?" active":"");
   const title=document.createElement("strong");
   title.textContent=(chat.type==="group"?"[ GROUP ] ":"[ CHAT ] ")+chat.name;
-
   const sub=document.createElement("small");
-  const last=chat.messages[chat.messages.length-1];
-  sub.textContent=last?(last.type==="code"?"[ CODE BLOCK ]":last.text):"NO MESSAGES";
-
-  item.append(title,sub);
-  item.onclick=()=>{
-   activeChat=chat.id;
-   render();
-  };
+  const last=chat.messages?.[chat.messages.length-1];
+  sub.textContent=last?(last.type==="code"?"[ CODE BLOCK ]":last.text||"MESSAGE"):"NO MESSAGES";
+  item.append(title,sub);item.onclick=()=>{activeChat=chat.id;render();};
   list.appendChild(item);
  });
 }
-
 function renderMessages(){
- const chat=currentChat();
- const area=document.getElementById("messages");
- area.innerHTML="";
-
- if(!chat){
-  area.innerHTML='<div class="welcome">NO CHAT SELECTED</div>';
-  return;
- }
-
+ const chat=currentChat(),area=document.getElementById("messages");area.innerHTML="";
+ if(!chat){area.innerHTML='<div class="welcome">CONNECT TO GITHUB OR CREATE A CHANNEL</div>';return;}
  document.getElementById("chatTitle").textContent=chat.name;
- document.getElementById("chatSubtitle").textContent=
-  chat.type==="group"?"GROUP CHANNEL":"PRIVATE CHAT";
-
- if(!chat.messages.length){
-  area.innerHTML=
-   '<div class="welcome"><div class="symbol">[ SC ]</div>'+
-   '<h2>'+escapeHTML(chat.name)+'</h2>'+
-   '<div>NO MESSAGES FOUND</div><div>START COMMUNICATING</div></div>';
-  return;
+ document.getElementById("chatSubtitle").textContent=chat.type==="group"?"GROUP CHANNEL":"CHAT CHANNEL";
+ if(!chat.messages?.length){
+  area.innerHTML='<div class="welcome"><div class="symbol">[ SC ]</div><h2>'+escapeHTML(chat.name)+'</h2><div>NO MESSAGES FOUND</div><div>START COMMUNICATING</div></div>';return;
  }
-
- chat.messages.forEach((msg,index)=>{
-  const box=document.createElement("div");
-  box.className="message"+(msg.mine?" mine":"");
-
-  const sender=document.createElement("div");
-  sender.className="sender";
-  sender.textContent=msg.mine?"LOCAL_ADMIN":(msg.sender||"USER");
-
-  box.appendChild(sender);
-
+ chat.messages.forEach(msg=>{
+  const box=document.createElement("div");box.className="message"+(msg.mine?" mine":"");
+  const sender=document.createElement("div");sender.className="sender";sender.textContent=msg.mine?(gh.username||"YOU"):(msg.sender||"GITHUB USER");box.appendChild(sender);
   if(msg.type==="code"){
-   const codeBox=document.createElement("div");
-   codeBox.className="code-message";
-
-   const header=document.createElement("div");
-   header.className="code-header";
-
-   const filename=document.createElement("span");
-   filename.className="code-filename";
-   filename.textContent=msg.filename||"code.txt";
-
-   const copy=document.createElement("button");
-   copy.className="copy-btn";
-   copy.textContent="COPY CODE";
-   copy.onclick=()=>copyCode(msg.code,copy);
-
-   header.append(filename,copy);
-
-   const pre=document.createElement("pre");
-   pre.className="code-content";
-   const code=document.createElement("code");
-   code.textContent=msg.code;
-   pre.appendChild(code);
-
-   codeBox.append(header,pre);
-   box.appendChild(codeBox);
-
+   const cb=document.createElement("div");cb.className="code-message";
+   const h=document.createElement("div");h.className="code-header";
+   const f=document.createElement("span");f.className="code-filename";f.textContent=msg.filename||"code.txt";
+   const copy=document.createElement("button");copy.className="copy-btn";copy.textContent="COPY CODE";copy.onclick=()=>copyCode(msg.code,copy);
+   h.append(f,copy);const pre=document.createElement("pre");pre.className="code-content";
+   const code=document.createElement("code");code.textContent=msg.code||"";pre.appendChild(code);cb.append(h,pre);box.appendChild(cb);
   }else{
-   const body=document.createElement("div");
-   body.className="message-text";
-   body.textContent=msg.text;
-   box.appendChild(body);
+   const body=document.createElement("div");body.className="message-text";body.textContent=msg.text||"";box.appendChild(body);
   }
-
-  const time=document.createElement("time");
-  time.textContent=msg.time||"";
-  box.appendChild(time);
-
-  area.appendChild(box);
+  const time=document.createElement("time");time.textContent=msg.time||"";box.appendChild(time);area.appendChild(box);
  });
-
  area.scrollTop=area.scrollHeight;
 }
-
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function getTime(){return new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});}
+function openSettings(){
+ document.getElementById("repoOwner").value=gh.owner;
+ document.getElementById("repoName").value=gh.repo;
+ document.getElementById("githubUser").value=gh.username;
+ document.getElementById("githubToken").value="";
+ document.getElementById("settingsBg").style.display="grid";
 }
-
-function getTime(){
- return new Date().toLocaleTimeString("en-GB",{
-  hour:"2-digit",minute:"2-digit"
+function closeSettings(){document.getElementById("settingsBg").style.display="none";}
+function updateConnectionUI(){
+ document.getElementById("profileUser").textContent="USER: "+(gh.username||"NOT CONNECTED");
+ document.getElementById("connectionStatus").textContent=gh.token?"[ STATUS: GITHUB CONNECTED ]":"[ STATUS: LOCAL MODE ]";
+ document.querySelector(".online").textContent=gh.token?"● GITHUB LINK ACTIVE":"● LOCAL MODE";
+}
+function disconnectGitHub(){
+ if(polling)clearInterval(polling);polling=null;
+ sessionStorage.removeItem("sc_gh_token");localStorage.removeItem("sc_gh_token");
+ gh.token="";updateConnectionUI();showToast("GITHUB TOKEN CLEARED");
+}
+async function ghRequest(path,options={}){
+ const res=await fetch("https://api.github.com"+path,{
+  ...options,headers:{
+   "Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",
+   "Authorization":"Bearer "+gh.token,"Content-Type":"application/json",
+   ...(options.headers||{})
+  }
  });
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(data.message||("GitHub API error "+res.status));
+ return data;
 }
-
+async function connectGitHub(silent=false){
+ const owner=document.getElementById("repoOwner").value.trim()||gh.owner;
+ const repo=document.getElementById("repoName").value.trim()||gh.repo;
+ const username=document.getElementById("githubUser").value.trim()||gh.username;
+ const typedToken=document.getElementById("githubToken").value.trim();
+ const token=typedToken||gh.token;
+ if(!owner||!repo||!username||!token){showToast("OWNER, REPOSITORY, USERNAME AND TOKEN REQUIRED");return;}
+ gh={owner,repo,username,token};
+ try{
+  const repoInfo=await ghRequest("/repos/"+encodeURIComponent(owner)+"/"+encodeURIComponent(repo));
+  if(repoInfo.permissions&&!repoInfo.permissions.push)throw new Error("Your GitHub account needs write access to this repository.");
+  if(typedToken){
+   if(document.getElementById("rememberToken").checked)localStorage.setItem("sc_gh_token",token);
+   else sessionStorage.setItem("sc_gh_token",token);
+  }
+  localStorage.setItem("sc_gh_config",JSON.stringify({owner,repo,username}));
+  await loadRemoteChannels();
+  if(polling)clearInterval(polling);
+  polling=setInterval(()=>refreshActiveChannel().catch(e=>console.warn(e)),POLL_MS);
+  updateConnectionUI();closeSettings();showToast("GITHUB CONNECTED");
+ }catch(e){gh.token="";updateConnectionUI();showToast("CONNECTION FAILED: "+e.message);}
+}
+async function loadRemoteChannels(){
+ const issues=await ghRequest(`/repos/${gh.owner}/${gh.repo}/issues?state=open&per_page=100`);
+ const channels=issues.filter(x=>!x.pull_request&&x.title.startsWith("SC CHANNEL:"));
+ chats=channels.map(x=>({id:x.number,name:x.title.replace(/^SC CHANNEL:\s*/,""),type:"group",messages:[],remote:true}));
+ if(!chats.length){activeChat=null;render();return;}
+ if(!chats.some(c=>String(c.id)===String(activeChat)))activeChat=chats[0].id;
+ await refreshActiveChannel();render();
+}
+async function refreshActiveChannel(){
+ if(!gh.token||!activeChat||busy)return;
+ const chat=currentChat();if(!chat||!chat.remote)return;
+ busy=true;
+ try{
+  const comments=await ghRequest(`/repos/${gh.owner}/${gh.repo}/issues/${chat.id}/comments?per_page=100`);
+  chat.messages=comments.map(c=>{
+   let payload;
+   try{payload=JSON.parse(c.body);}catch(e){payload={type:"text",text:c.body};}
+   return {...payload,sender:c.user?.login||"USER",mine:c.user?.login===gh.username,time:new Date(c.created_at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})};
+  });
+  render();
+ }finally{busy=false;}
+}
+async function createRemoteChannel(name){
+ const issue=await ghRequest(`/repos/${gh.owner}/${gh.repo}/issues`,{method:"POST",body:JSON.stringify({
+  title:"SC CHANNEL: "+name.toUpperCase(),body:"SecureChat channel. Messages are stored as issue comments."
+ })});
+ const chat={id:issue.number,name:name.toUpperCase(),type:"group",messages:[],remote:true};
+ chats.unshift(chat);activeChat=chat.id;render();
+}
 function sendMessage(){
- const input=document.getElementById("messageInput");
- const text=input.value.trim();
- if(!text)return;
-
- const chat=currentChat();
- if(!chat)return;
-
- chat.messages.push({
-  type:"text",text,mine:true,
-  time:getTime()
- });
-
- input.value="";
- saveData();
- render();
+ const input=document.getElementById("messageInput"),textValue=input.value.trim();
+ if(!textValue)return;
+ if(!gh.token){showToast("CONNECT GITHUB FIRST");return;}
+ postMessage({type:"text",text:textValue}).then(()=>{input.value="";}).catch(e=>showToast("SEND FAILED: "+e.message));
 }
-
+async function postMessage(payload){
+ const chat=currentChat();if(!chat||!chat.remote)throw new Error("Select a GitHub channel first.");
+ const body=JSON.stringify({...payload,sentAt:new Date().toISOString()});
+ await ghRequest(`/repos/${gh.owner}/${gh.repo}/issues/${chat.id}/comments`,{method:"POST",body:JSON.stringify({body})});
+ await refreshActiveChannel();
+}
 function sendFile(event){
- const file=event.target.files[0];
- if(!file)return;
-
- const chat=currentChat();
- if(!chat){
-  showToast("SELECT A CHAT FIRST");
-  return;
- }
-
- chat.messages.push({
-  type:"text",
-  text:"[ ATTACHMENT SELECTED ] "+file.name+
-       " ("+Math.round(file.size/1024)+" KB)"+
-       "\nREAL FILE TRANSFER IS NOT CONNECTED YET.",
-  mine:true,time:getTime()
- });
-
- saveData();
- render();
+ const file=event.target.files[0];if(!file)return;
+ showToast("FILE TRANSFER NOT AVAILABLE IN ISSUES MODE");
  event.target.value="";
 }
-
 function newChat(group=false){
  groupMode=group;
- document.getElementById("modalTitle").textContent=
-  group?"CREATE NEW GROUP":"CREATE NEW CHAT";
+ document.getElementById("modalTitle").textContent="CREATE NEW CHANNEL";
  document.getElementById("chatName").value="";
  document.getElementById("modalBg").style.display="grid";
  document.getElementById("chatName").focus();
 }
-
-function closeModal(){
- document.getElementById("modalBg").style.display="none";
+function closeModal(){document.getElementById("modalBg").style.display="none";}
+async function createChat(){
+ const name=document.getElementById("chatName").value.trim();if(!name)return;
+ if(!gh.token){showToast("CONNECT GITHUB FIRST");return;}
+ try{await createRemoteChannel(name);closeModal();showToast("CHANNEL CREATED");}
+ catch(e){showToast("CREATE FAILED: "+e.message);}
 }
-
-function createChat(){
- const name=document.getElementById("chatName").value.trim();
- if(!name)return;
-
- chats.unshift({
-  id:crypto.randomUUID(),
-  name:name.toUpperCase(),
-  type:groupMode?"group":"chat",
-  messages:[]
- });
-
- activeChat=chats[0].id;
- saveData();
- closeModal();
- render();
-}
-
-function openIDE(){
- document.getElementById("ideBg").style.display="block";
- updateLineNumbers();
- document.getElementById("codeEditor").focus();
-}
-
-function closeIDE(){
- document.getElementById("ideBg").style.display="none";
-}
-
+function openIDE(){document.getElementById("ideBg").style.display="block";updateLineNumbers();document.getElementById("codeEditor").focus();}
+function closeIDE(){document.getElementById("ideBg").style.display="none";}
 function updateLineNumbers(){
- const editor=document.getElementById("codeEditor");
- const count=editor.value.split("\n").length;
- document.getElementById("lineNumbers").textContent=
-  Array.from({length:count},(_,i)=>i+1).join("\n");
+ const editor=document.getElementById("codeEditor"),count=editor.value.split("\n").length;
+ document.getElementById("lineNumbers").textContent=Array.from({length:count},(_,i)=>i+1).join("\n");
  document.getElementById("lineStatus").textContent="LINES: "+count;
 }
-
-function syncLines(){
- document.getElementById("lineNumbers").scrollTop=
-  document.getElementById("codeEditor").scrollTop;
-}
-
+function syncLines(){document.getElementById("lineNumbers").scrollTop=document.getElementById("codeEditor").scrollTop;}
 function saveCode(){
- const code=document.getElementById("codeEditor").value;
- const filename=document.getElementById("codeFilename").value.trim()||"untitled.txt";
- const language=document.getElementById("codeLanguage").value;
-
- if(!code.trim()){
-  showToast("EDITOR IS EMPTY");
-  return;
- }
-
- const item={
-  id:crypto.randomUUID(),
-  filename,language,code,
-  savedAt:new Date().toISOString()
- };
-
- savedCodes.push(item);
- saveCodeData();
- document.getElementById("editorStatus").textContent="SAVED: "+filename;
- showToast("CODE SAVED LOCALLY");
+ const code=document.getElementById("codeEditor").value,filename=document.getElementById("codeFilename").value.trim()||"untitled.txt",language=document.getElementById("codeLanguage").value;
+ if(!code.trim()){showToast("EDITOR IS EMPTY");return;}
+ savedCodes.push({id:crypto.randomUUID(),filename,language,code,savedAt:new Date().toISOString()});saveCodeData();
+ document.getElementById("editorStatus").textContent="SAVED: "+filename;showToast("CODE SAVED LOCALLY");
 }
-
 function downloadCode(){
- const code=document.getElementById("codeEditor").value;
- const filename=document.getElementById("codeFilename").value.trim()||"untitled.txt";
- if(!code.trim()){
-  showToast("EDITOR IS EMPTY");
-  return;
- }
-
- const blob=new Blob([code],{type:"text/plain;charset=utf-8"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download=filename;
- a.click();
- URL.revokeObjectURL(url);
- showToast("FILE DOWNLOAD STARTED");
+ const code=document.getElementById("codeEditor").value,filename=document.getElementById("codeFilename").value.trim()||"untitled.txt";
+ if(!code.trim()){showToast("EDITOR IS EMPTY");return;}
+ const blob=new Blob([code],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);showToast("FILE DOWNLOAD STARTED");
 }
-
-function sendCode(){
- const chat=currentChat();
- if(!chat){
-  showToast("SELECT A CHAT FIRST");
-  return;
- }
-
- const code=document.getElementById("codeEditor").value;
- const filename=document.getElementById("codeFilename").value.trim()||"code.txt";
- const language=document.getElementById("codeLanguage").value;
-
- if(!code.trim()){
-  showToast("NOTHING TO SEND");
-  return;
- }
-
- chat.messages.push({
-  type:"code",
-  code,
-  filename,
-  language,
-  mine:true,
-  time:getTime()
- });
-
- saveData();
- render();
- closeIDE();
- showToast("CODE ADDED TO CHAT");
+async function sendCode(){
+ const code=document.getElementById("codeEditor").value,filename=document.getElementById("codeFilename").value.trim()||"code.txt",language=document.getElementById("codeLanguage").value;
+ if(!code.trim()){showToast("NOTHING TO SEND");return;}
+ if(!gh.token){showToast("CONNECT GITHUB FIRST");return;}
+ try{await postMessage({type:"code",code,filename,language});closeIDE();showToast("CODE SENT");}
+ catch(e){showToast("SEND FAILED: "+e.message);}
 }
-
-function clearEditor(){
- if(!confirm("CLEAR THE EDITOR?"))return;
- document.getElementById("codeEditor").value="";
- updateLineNumbers();
-}
-
+function clearEditor(){if(!confirm("CLEAR THE EDITOR?"))return;document.getElementById("codeEditor").value="";updateLineNumbers();}
 async function copyCode(code,button){
- try{
-  await navigator.clipboard.writeText(code);
-  button.textContent="COPIED!";
-  setTimeout(()=>button.textContent="COPY CODE",1500);
- }catch(e){
-  const area=document.createElement("textarea");
-  area.value=code;
-  document.body.appendChild(area);
-  area.select();
-  document.execCommand("copy");
-  area.remove();
-  button.textContent="COPIED!";
-  setTimeout(()=>button.textContent="COPY CODE",1500);
+ try{await navigator.clipboard.writeText(code);}catch(e){
+  const area=document.createElement("textarea");area.value=code;document.body.appendChild(area);area.select();document.execCommand("copy");area.remove();
  }
+ button.textContent="COPIED!";setTimeout(()=>button.textContent="COPY CODE",1500);
 }
-
-function showToast(message){
- const toast=document.getElementById("toast");
- toast.textContent="[ "+message+" ]";
- toast.style.display="block";
- setTimeout(()=>toast.style.display="none",2200);
-}
-
-document.getElementById("messageInput").addEventListener("keydown",e=>{
- if(e.key==="Enter")sendMessage();
-});
-
-document.getElementById("chatName").addEventListener("keydown",e=>{
- if(e.key==="Enter")createChat();
-});
-
-// Tab key inserts spaces in the code editor.
+function showToast(message){const t=document.getElementById("toast");t.textContent="[ "+message+" ]";t.style.display="block";setTimeout(()=>t.style.display="none",3500);}
+document.getElementById("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage();});
+document.getElementById("chatName").addEventListener("keydown",e=>{if(e.key==="Enter")createChat();});
 document.getElementById("codeEditor").addEventListener("keydown",e=>{
- if(e.key==="Tab"){
-  e.preventDefault();
-  const el=e.target;
-  const start=el.selectionStart;
-  const end=el.selectionEnd;
-  el.setRangeText("    ",start,end,"end");
-  updateLineNumbers();
- }
+ if(e.key==="Tab"){e.preventDefault();const el=e.target,s=el.selectionStart,en=el.selectionEnd;el.setRangeText("    ",s,en,"end");updateLineNumbers();}
 });
-
 loadData();
 </script>
 </body>
