@@ -5,314 +5,122 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SECURECHAT // TERMINAL</title>
-
 <style>
-:root{
- --bg:#050806;
- --panel:#090f0b;
- --panel2:#0d1710;
- --green:#00ff66;
- --green2:#00bd4d;
- --text:#b8ffc9;
- --muted:#52765d;
- --border:#173b24;
- --red:#ff4545;
-}
+:root{--bg:#050806;--panel:#090f0b;--panel2:#0d1710;--green:#00ff66;--green2:#00bd4d;--text:#b8ffc9;--muted:#52765d;--border:#173b24;--red:#ff4545}
 *{box-sizing:border-box}
-body{
- margin:0;background:var(--bg);color:var(--green);
- font-family:Consolas,"Courier New",monospace;
- height:100vh;overflow:hidden;font-size:13px;
-}
-button,input,textarea{font-family:inherit}
-button{cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--green);font-family:Consolas,"Courier New",monospace;height:100vh;overflow:hidden;font-size:13px}
+button,input,textarea{font-family:inherit}button{cursor:pointer}
 .app{height:100vh;display:flex}
-.sidebar{
- width:290px;flex-shrink:0;background:var(--panel);
- border-right:1px solid var(--border);
- display:flex;flex-direction:column;
-}
-.brand{
- padding:22px 18px;border-bottom:1px solid var(--border);
-}
-.brand h1{
- margin:0;font-size:19px;letter-spacing:3px;
- text-shadow:0 0 12px #00ff6680;
-}
+.sidebar{width:290px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.brand{padding:22px 18px;border-bottom:1px solid var(--border)}
+.brand h1{margin:0;font-size:19px;letter-spacing:3px;text-shadow:0 0 12px #00ff6680}
 .brand small{display:block;color:var(--muted);margin-top:7px}
-.profile{
- margin:13px;padding:12px;background:var(--panel2);
- border:1px solid var(--border);
-}
+.profile{margin:13px;padding:12px;background:var(--panel2);border:1px solid var(--border)}
 .profile strong{display:block;color:var(--text)}
 .profile small{color:var(--green);display:block;margin-top:6px}
-.section{
- color:var(--muted);padding:13px 15px 7px;
- font-size:11px;letter-spacing:2px;
-}
+.section{color:var(--muted);padding:13px 15px 7px;font-size:11px;letter-spacing:2px}
 .actions{display:flex;gap:7px;padding:0 12px}
-.btn{
- background:#0b160e;color:var(--green);
- border:1px solid var(--border);
- padding:9px 10px;font-size:11px;
-}
+.btn{background:#0b160e;color:var(--green);border:1px solid var(--border);padding:9px 10px;font-size:11px}
 .btn:hover{border-color:var(--green);box-shadow:0 0 8px #00ff6630}
 .btn.primary{background:#003b19;border-color:var(--green)}
 .chat-list{flex:1;overflow:auto;padding:7px}
-.chat-item{
- padding:12px 10px;border:1px solid transparent;
- margin-bottom:5px;cursor:pointer;
-}
-.chat-item:hover,.chat-item.active{
- background:var(--panel2);border-color:var(--border);
-}
+.chat-item{padding:12px 10px;border:1px solid transparent;margin-bottom:5px;cursor:pointer}
+.chat-item:hover,.chat-item.active{background:var(--panel2);border-color:var(--border)}
 .chat-item.active{border-left:3px solid var(--green)}
 .chat-item strong{display:block;color:var(--text)}
-.chat-item small{
- display:block;color:var(--muted);margin-top:6px;
- overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.footer{
- border-top:1px solid var(--border);
- padding:12px;text-align:center;color:var(--muted);
- font-size:10px;
-}
+.chat-item small{display:block;color:var(--muted);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.footer{border-top:1px solid var(--border);padding:12px;text-align:center;color:var(--muted);font-size:10px}
 .main{flex:1;display:flex;flex-direction:column;min-width:0}
-.topbar{
- height:65px;flex-shrink:0;background:var(--panel);
- border-bottom:1px solid var(--border);
- display:flex;align-items:center;padding:0 18px;gap:15px;
-}
-.top-title{flex:1}
-.top-title strong{color:var(--text);letter-spacing:1px}
+.topbar{height:65px;flex-shrink:0;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:15px}
+.top-title{flex:1}.top-title strong{color:var(--text);letter-spacing:1px}
 .top-title small{display:block;color:var(--muted);margin-top:5px}
 .online{font-size:10px;color:var(--green)}
-.messages{
- flex:1;overflow:auto;padding:22px;
- display:flex;flex-direction:column;gap:15px;
-}
-.welcome{
- margin:auto;text-align:center;color:var(--muted);
- line-height:2;
-}
+.messages{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:15px}
+.welcome{margin:auto;text-align:center;color:var(--muted);line-height:2}
 .welcome h2{color:var(--green);letter-spacing:3px}
 .welcome .symbol{font-size:45px;text-shadow:0 0 20px var(--green)}
-.message{
- max-width:min(78%,650px);align-self:flex-start;
- background:#0a150d;border:1px solid var(--border);
- padding:12px 14px;overflow-wrap:anywhere;
-}
+.message{max-width:min(78%,650px);align-self:flex-start;background:#0a150d;border:1px solid var(--border);padding:12px 14px;overflow-wrap:anywhere}
 .message.mine{align-self:flex-end;border-right:3px solid var(--green)}
 .sender{color:var(--green);font-size:10px;margin-bottom:8px}
 .message-text{color:var(--text);white-space:pre-wrap;line-height:1.8}
-.message time{
- display:block;color:var(--muted);font-size:9px;
- text-align:right;margin-top:8px;
-}
-.composer{
- background:var(--panel);border-top:1px solid var(--border);
- padding:12px 16px;
-}
-.composer-inner{
- display:flex;gap:8px;align-items:center;
- border:1px solid var(--border);padding:7px;
- background:#050906;
-}
-.composer input{
- flex:1;min-width:0;background:transparent;
- border:0;outline:0;color:var(--green);
- padding:9px;font-size:13px;
-}
-.send{
- background:#003b19;color:var(--green);
- border:1px solid var(--green);padding:10px 17px;
-}
+.message time{display:block;color:var(--muted);font-size:9px;text-align:right;margin-top:8px}
+.composer{background:var(--panel);border-top:1px solid var(--border);padding:12px 16px}
+.composer-inner{display:flex;gap:8px;align-items:center;border:1px solid var(--border);padding:7px;background:#050906}
+.composer input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--green);padding:9px;font-size:13px}
+.send{background:#003b19;color:var(--green);border:1px solid var(--green);padding:10px 17px}
 .send:hover{background:#075a28}
-.icon-btn{
- background:transparent;border:0;color:var(--green);
- font-size:18px;padding:6px;
-}
+.icon-btn{background:transparent;border:0;color:var(--green);font-size:18px;padding:6px}
 .hint{text-align:center;color:var(--muted);font-size:10px;margin-top:8px}
-
-/* CODE BLOCK */
-.code-message{
- border:1px solid #176a36;
- background:#020503;margin-top:5px;
-}
-.code-header{
- background:#0b1c10;padding:9px 11px;
- display:flex;align-items:center;gap:10px;
- border-bottom:1px solid var(--border);
-}
+.code-message{border:1px solid #176a36;background:#020503;margin-top:5px}
+.code-header{background:#0b1c10;padding:9px 11px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
 .code-filename{flex:1;color:#83ffa5;font-size:11px}
-.copy-btn{
- background:#003b19;color:var(--green);
- border:1px solid #176a36;padding:6px 10px;
- font-size:10px;
-}
+.copy-btn{background:#003b19;color:var(--green);border:1px solid #176a36;padding:6px 10px;font-size:10px}
 .copy-btn:hover{background:#075a28}
-.code-content{
- padding:13px;overflow:auto;
- color:#aaffbb;font-size:12px;
- line-height:1.7;white-space:pre;
- max-height:400px;
- tab-size:4;
-}
-
-/* IDE */
-.ide-bg{
- position:fixed;inset:0;background:#000d;
- display:none;z-index:20;padding:18px;
-}
-.ide{
- width:100%;height:100%;max-width:1250px;
- margin:auto;background:#070c08;
- border:1px solid #176a36;
- display:flex;flex-direction:column;
- box-shadow:0 0 30px #00ff6615;
-}
-.ide-header{
- height:48px;display:flex;align-items:center;
- padding:0 14px;background:#0d1710;
- border-bottom:1px solid var(--border);gap:10px;
-}
+.code-content{padding:13px;overflow:auto;color:#aaffbb;font-size:12px;line-height:1.7;white-space:pre;max-height:400px;tab-size:4}
+.ide-bg{position:fixed;inset:0;background:#000d;display:none;z-index:20;padding:18px}
+.ide{width:100%;height:100%;max-width:1250px;margin:auto;background:#070c08;border:1px solid #176a36;display:flex;flex-direction:column;box-shadow:0 0 30px #00ff6615}
+.ide-header{height:48px;display:flex;align-items:center;padding:0 14px;background:#0d1710;border-bottom:1px solid var(--border);gap:10px}
 .ide-header strong{flex:1;letter-spacing:2px}
-.ide-header button{
- background:transparent;color:var(--green);
- border:1px solid var(--border);padding:6px 10px;
-}
-.ide-toolbar{
- display:flex;gap:8px;align-items:center;
- padding:10px;border-bottom:1px solid var(--border);
- flex-wrap:wrap;
-}
-.ide-toolbar input{
- background:#030604;color:var(--green);
- border:1px solid var(--border);padding:8px;
- outline:none;min-width:100px;
-}
+.ide-header button{background:transparent;color:var(--green);border:1px solid var(--border);padding:6px 10px}
+.ide-toolbar{display:flex;gap:8px;align-items:center;padding:10px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.ide-toolbar input{background:#030604;color:var(--green);border:1px solid var(--border);padding:8px;outline:none;min-width:100px}
 .ide-toolbar .filename{width:180px}
-.ide-toolbar select{
- background:#030604;color:var(--green);
- border:1px solid var(--border);padding:8px;
-}
+.ide-toolbar select{background:#030604;color:var(--green);border:1px solid var(--border);padding:8px}
 .editor-area{flex:1;display:flex;min-height:0}
-.line-numbers{
- width:48px;background:#090f0b;color:#41634a;
- padding:14px 10px;text-align:right;
- overflow:hidden;white-space:pre;line-height:1.65;
- user-select:none;
-}
-#codeEditor{
- flex:1;resize:none;background:#050906;
- color:#baffc8;border:0;outline:0;
- padding:14px;font:13px/1.65 Consolas,"Courier New",monospace;
- tab-size:4;white-space:pre;overflow:auto;
-}
-.ide-status{
- padding:8px 12px;background:#0d1710;
- border-top:1px solid var(--border);
- color:var(--muted);font-size:10px;
- display:flex;justify-content:space-between;
-}
-.ide-bottom{
- padding:10px;display:flex;gap:8px;
- border-top:1px solid var(--border);
- flex-wrap:wrap;
-}
-.ide-bottom button{
- padding:9px 13px;background:#0b160e;
- border:1px solid var(--border);color:var(--green);
-}
+.line-numbers{width:48px;background:#090f0b;color:#41634a;padding:14px 10px;text-align:right;overflow:hidden;white-space:pre;line-height:1.65;user-select:none}
+#codeEditor{flex:1;resize:none;background:#050906;color:#baffc8;border:0;outline:0;padding:14px;font:13px/1.65 Consolas,"Courier New",monospace;tab-size:4;white-space:pre;overflow:auto}
+.ide-status{padding:8px 12px;background:#0d1710;border-top:1px solid var(--border);color:var(--muted);font-size:10px;display:flex;justify-content:space-between}
+.ide-bottom{padding:10px;display:flex;gap:8px;border-top:1px solid var(--border);flex-wrap:wrap}
+.ide-bottom button{padding:9px 13px;background:#0b160e;border:1px solid var(--border);color:var(--green)}
 .ide-bottom button.highlight{background:#003b19;border-color:var(--green)}
 .ide-bottom button:hover{border-color:var(--green)}
-.toast{
- position:fixed;bottom:20px;left:20px;
- background:#003b19;border:1px solid var(--green);
- color:var(--green);padding:12px 16px;
- display:none;z-index:50;
-}
-.modal-bg{
- position:fixed;inset:0;background:#000c;
- display:none;place-items:center;z-index:30;
-}
-.modal{
- background:var(--panel);border:1px solid var(--green);
- padding:22px;width:min(380px,90%);
-}
-.modal input{
- width:100%;padding:11px;margin:12px 0;
- background:#030604;color:var(--green);
- border:1px solid var(--border);outline:none;
-}
-.modal-buttons{display:flex;gap:8px}
-.modal-buttons button{flex:1;padding:10px}
+.toast{position:fixed;bottom:20px;left:20px;background:#003b19;border:1px solid var(--green);color:var(--green);padding:12px 16px;display:none;z-index:150}
+.auth-bg{position:fixed;inset:0;background:#030604;z-index:100;display:grid;place-items:center;padding:18px}
+.auth-card{width:min(420px,95vw);background:#090f0b;border:1px solid #00ff66;padding:28px;box-shadow:0 0 35px #00ff6620}
+.auth-card h1{text-align:center;letter-spacing:5px;text-shadow:0 0 12px #00ff6680}
+.auth-card p{text-align:center;color:#52765d;font-size:11px;margin-bottom:22px}
+.auth-card input{width:100%;margin:7px 0;padding:12px;background:#030604;color:#b8ffc9;border:1px solid #173b24;outline:none}
+.auth-actions{display:flex;gap:8px;margin-top:12px}.auth-actions button{flex:1;padding:12px}
+.auth-note{min-height:22px;color:#ff7777;font-size:11px;margin-top:12px;white-space:pre-wrap}
 @media(max-width:650px){
  .sidebar{width:75px}
- .brand h1,.brand small,.profile strong,.profile small,
- .section,.actions span,.chat-item strong,
- .chat-item small,.footer{display:none}
- .brand{padding:18px 5px;text-align:center}
- .profile{padding:8px 2px;text-align:center}
- .actions{padding:5px;flex-direction:column}
- .actions button{padding:10px 3px}
- .chat-item{padding:14px 5px;text-align:center}
- .message{max-width:94%}
- .messages{padding:12px}
+ .brand h1,.brand small,.profile strong,.profile small,.section,.actions span,.chat-item strong,.chat-item small,.footer{display:none}
+ .brand{padding:18px 5px;text-align:center}.profile{padding:8px 2px;text-align:center}
+ .actions{padding:5px;flex-direction:column}.actions button{padding:10px 3px}
+ .chat-item{padding:14px 5px;text-align:center}.message{max-width:94%}.messages{padding:12px}
 }
 </style>
 </head>
-
 <body>
 <div class="app">
 <aside class="sidebar">
- <div class="brand">
-  <h1>SECURECHAT</h1>
-  <small> // PRIVATE COMMUNICATION SYSTEM</small>
- </div>
-
+ <div class="brand"><h1>SECURECHAT</h1><small> // PRIVATE COMMUNICATION SYSTEM</small></div>
  <div class="profile">
-  <strong>USER: LOCAL_ADMIN</strong>
-  <small>[ STATUS: ONLINE ]</small>
+  <strong id="profileUser">USER: NOT LOGGED IN</strong>
+  <small id="connectionStatus">[ STATUS: OFFLINE ]</small>
  </div>
-
  <div class="section">COMMANDS</div>
  <div class="actions">
   <button class="btn primary" onclick="newChat()">[ + ] <span>NEW CHAT</span></button>
-  <button class="btn" onclick="newChat(true)">[ G ] <span>NEW GROUP</span></button>
+  <button class="btn" onclick="logout()">[ OUT ] <span>LOG OUT</span></button>
  </div>
-
  <div class="section">CONVERSATIONS</div>
  <div class="chat-list" id="chatList"></div>
-
  <div class="footer">SECURECHAT SYSTEM // V1.1</div>
 </aside>
-
 <main class="main">
  <header class="topbar">
-  <div class="top-title">
-   <strong id="chatTitle">SECURECHAT TERMINAL</strong>
-   <small id="chatSubtitle">SELECT A CONVERSATION</small>
-  </div>
-  <div class="online">● SYSTEM ONLINE</div>
+  <div class="top-title"><strong id="chatTitle">SECURECHAT TERMINAL</strong><small id="chatSubtitle">SELECT A CONVERSATION</small></div>
+  <div class="online">● API CONNECTING</div>
   <button class="btn" onclick="openIDE()">[ IDE ]</button>
  </header>
-
  <section class="messages" id="messages">
-  <div class="welcome">
-   <div class="symbol">[ SC ]</div>
-   <h2>SECURECHAT TERMINAL</h2>
-   <div>WELCOME TO PRIVATE NETWORK</div>
-   <div>SELECT A CHAT OR CREATE A NEW ONE</div>
-  </div>
+  <div class="welcome"><div class="symbol">[ SC ]</div><h2>SECURECHAT TERMINAL</h2><div>WELCOME TO PRIVATE NETWORK</div><div>SELECT A CHAT OR CREATE A NEW ONE</div></div>
  </section>
-
  <footer class="composer">
   <div class="composer-inner">
    <button class="icon-btn" onclick="openIDE()" title="Open IDE">{ }</button>
-   <label class="icon-btn" title="Attach file">
-    📎<input id="fileInput" type="file" hidden onchange="sendFile(event)">
-   </label>
+   <label class="icon-btn" title="Attach file">📎<input id="fileInput" type="file" hidden onchange="sendFile(event)"></label>
    <input id="messageInput" placeholder="TYPE YOUR MESSAGE..." autocomplete="off">
    <button class="send" onclick="sendMessage()">SEND &gt;</button>
   </div>
@@ -321,293 +129,312 @@ button{cursor:pointer}
 </main>
 </div>
 
-<!-- IDE WINDOW -->
 <div class="ide-bg" id="ideBg">
  <div class="ide">
-  <div class="ide-header">
-   <strong>SECURECHAT // CODE IDE</strong>
-   <span style="color:#52765d;font-size:10px">LOCAL EDITOR</span>
-   <button onclick="closeIDE()">[ X ]</button>
-  </div>
-
+  <div class="ide-header"><strong>SECURECHAT // CODE IDE</strong><span style="color:#52765d;font-size:10px">LOCAL EDITOR</span><button onclick="closeIDE()">[ X ]</button></div>
   <div class="ide-toolbar">
    <input class="filename" id="codeFilename" value="untitled.py" placeholder="FILENAME">
    <select id="codeLanguage">
-    <option value="python">Python</option>
-    <option value="javascript">JavaScript</option>
-    <option value="html">HTML</option>
-    <option value="css">CSS</option>
-    <option value="json">JSON</option>
-    <option value="bash">Bash / CMD</option>
-    <option value="text">Plain Text</option>
+    <option value="python">Python</option><option value="javascript">JavaScript</option><option value="html">HTML</option><option value="css">CSS</option><option value="json">JSON</option><option value="bash">Bash / CMD</option><option value="text">Plain Text</option>
    </select>
    <button class="btn" onclick="saveCode()">[ SAVE ]</button>
   </div>
-
   <div class="editor-area">
    <div class="line-numbers" id="lineNumbers">1</div>
-   <textarea id="codeEditor" spellcheck="false"
-    placeholder="# Write your code here..."
-    oninput="updateLineNumbers()"
-    onscroll="syncLines()"></textarea>
+   <textarea id="codeEditor" spellcheck="false" placeholder="# Write your code here..." oninput="updateLineNumbers()" onscroll="syncLines()"></textarea>
   </div>
-
-  <div class="ide-status">
-   <span id="editorStatus">READY</span>
-   <span id="lineStatus">LINES: 1</span>
-  </div>
-
+  <div class="ide-status"><span id="editorStatus">READY</span><span id="lineStatus">LINES: 1</span></div>
   <div class="ide-bottom">
-   <button onclick="saveCode()">SAVE CODE</button>
-   <button onclick="downloadCode()">DOWNLOAD FILE</button>
-   <button class="highlight" onclick="sendCode()">SEND CODE TO CHAT &gt;</button>
-   <button onclick="clearEditor()">CLEAR</button>
+   <button onclick="saveCode()">SAVE CODE</button><button onclick="downloadCode()">DOWNLOAD FILE</button>
+   <button class="highlight" onclick="sendCode()">SEND CODE TO CHAT &gt;</button><button onclick="clearEditor()">CLEAR</button>
   </div>
  </div>
 </div>
 
-<!-- NEW CHAT -->
-<div class="modal-bg" id="modalBg">
- <div class="modal">
-  <h3 id="modalTitle">NEW CHAT</h3>
-  <input id="chatName" placeholder="ENTER CHAT NAME">
-  <div class="modal-buttons">
-   <button class="btn primary" onclick="createChat()">CREATE</button>
-   <button class="btn" onclick="closeModal()">CANCEL</button>
+<div class="auth-bg" id="authBg">
+ <div class="auth-card">
+  <h1>SECURECHAT</h1><p>// PRIVATE COMMUNICATION SYSTEM</p>
+  <input id="authUsername" autocomplete="username" placeholder="USERNAME (3-24 CHARACTERS)">
+  <input id="authDisplay" autocomplete="name" placeholder="DISPLAY NAME (REGISTER ONLY)">
+  <input id="authPassword" type="password" autocomplete="current-password" placeholder="PASSWORD (MINIMUM 8 CHARACTERS)">
+  <div class="auth-actions">
+   <button class="btn primary" onclick="authenticate('login')">LOGIN</button>
+   <button class="btn" onclick="authenticate('register')">REGISTER</button>
   </div>
+  <div class="auth-note" id="authNote"></div>
  </div>
 </div>
-
 <div class="toast" id="toast"></div>
 
 <script>
-const KEY="securechat_hacker_v2";
+const API="https://securechat-api.keikhasalar.workers.dev/api";
+const TOKEN_KEY="securechat_api_token";
 const CODE_KEY="securechat_saved_codes_v1";
-const POLL_MS=5000; // GitHub API rate limits: avoid polling every 2 seconds.
-let chats=[], activeChat=null, groupMode=false, savedCodes=[];
-let gh={owner:"",repo:"",username:"",token:""};
-let polling=null, busy=false, knownCommentIds=new Set();
+const POLL_MS=4000;
+let token=sessionStorage.getItem(TOKEN_KEY)||"";
+let me=null,chats=[],activeChat=null,polling=null,busy=false,savedCodes=[];
+try{savedCodes=JSON.parse(localStorage.getItem(CODE_KEY)||"[]");if(!Array.isArray(savedCodes))savedCodes=[];}catch(e){savedCodes=[];}
 
-function loadData(){
- try{
-  const d=JSON.parse(localStorage.getItem(KEY));
-  if(d&&Array.isArray(d.chats))chats=d.chats;
- }catch(e){chats=[]}
- try{
-  const c=JSON.parse(localStorage.getItem(CODE_KEY));
-  if(Array.isArray(c))savedCodes=c;
- }catch(e){savedCodes=[]}
- const saved=localStorage.getItem("sc_gh_config");
- if(saved){
-  try{
-   const c=JSON.parse(saved);
-   gh.owner=c.owner||"";gh.repo=c.repo||"";gh.username=c.username||"";
-  }catch(e){}
- }
- gh.token=sessionStorage.getItem("sc_gh_token")||localStorage.getItem("sc_gh_token")||"";
- activeChat=chats[0]?.id||null;
- render();
- updateConnectionUI();
- if(gh.token&&gh.owner&&gh.repo)connectGitHub(true);
+async function api(path,options={}){
+ const headers={"Content-Type":"application/json",...(options.headers||{})};
+ if(token)headers.Authorization="Bearer "+token;
+ const res=await fetch(API+path,{...options,headers});
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(data.error||data.message||("HTTP "+res.status));
+ return data;
 }
-function saveData(){localStorage.setItem(KEY,JSON.stringify({chats}));}
-function saveCodeData(){localStorage.setItem(CODE_KEY,JSON.stringify(savedCodes));}
-function currentChat(){return chats.find(c=>String(c.id)===String(activeChat));}
+function authMessage(message){document.getElementById("authNote").textContent=message||"";}
+
+async function authenticate(mode){
+ const username=document.getElementById("authUsername").value.trim();
+ const password=document.getElementById("authPassword").value;
+ const display_name=document.getElementById("authDisplay").value.trim()||username;
+ if(!username||!password){authMessage("ENTER USERNAME AND PASSWORD");return;}
+ try{
+  authMessage("CONNECTING...");
+  const data=await api("/"+mode,{method:"POST",body:JSON.stringify({username,password,display_name})});
+  token=data.token;sessionStorage.setItem(TOKEN_KEY,token);me=data.user;
+  await startApp();
+ }catch(e){authMessage("ERROR: "+e.message);}
+}
+
+async function startApp(){
+ try{
+  const data=await api("/me");me=data.user||data;
+  document.getElementById("authBg").style.display="none";
+  document.getElementById("profileUser").textContent="USER: "+(me.display_name||me.username);
+  document.getElementById("connectionStatus").textContent="[ STATUS: AUTHENTICATED ]";
+  document.querySelector(".online").textContent="● SECURECHAT API ONLINE";
+  await loadChats();
+  if(polling)clearInterval(polling);
+  polling=setInterval(()=>{loadChats().catch(e=>console.warn(e));},POLL_MS);
+ }catch(e){
+  token="";sessionStorage.removeItem(TOKEN_KEY);
+  document.getElementById("authBg").style.display="grid";
+  authMessage("SESSION ERROR: "+e.message);
+ }
+}
+
+async function logout(){
+ try{await api("/logout",{method:"POST",body:"{}"});}catch(e){}
+ if(polling)clearInterval(polling);
+ polling=null;token="";me=null;chats=[];activeChat=null;
+ sessionStorage.removeItem(TOKEN_KEY);
+ document.getElementById("authBg").style.display="grid";
+ document.getElementById("profileUser").textContent="USER: NOT LOGGED IN";
+ document.getElementById("connectionStatus").textContent="[ STATUS: OFFLINE ]";
+ render();authMessage("YOU HAVE BEEN LOGGED OUT");
+}
+
+async function loadChats(){
+ const data=await api("/dm");
+ const old=activeChat;
+ chats=(data.items||[]).map(u=>({
+  id:u.user_id,username:u.username,name:u.display_name||u.username,
+  last_message:u.last_message||"",messages:[]
+ }));
+ if(old&&chats.some(c=>c.id===old))activeChat=old;
+ else activeChat=chats[0]?.id||null;
+ renderChats();
+ if(activeChat)await refreshActiveChat();
+ else renderMessages();
+}
+
 function render(){renderChats();renderMessages();}
+
 function renderChats(){
  const list=document.getElementById("chatList");list.innerHTML="";
  chats.forEach(chat=>{
   const item=document.createElement("div");
-  item.className="chat-item"+(String(chat.id)===String(activeChat)?" active":"");
+  item.className="chat-item"+(chat.id===activeChat?" active":"");
   const title=document.createElement("strong");
-  title.textContent=(chat.type==="group"?"[ GROUP ] ":"[ CHAT ] ")+chat.name;
+  title.textContent="[ CHAT ] "+chat.name;
   const sub=document.createElement("small");
-  const last=chat.messages?.[chat.messages.length-1];
-  sub.textContent=last?(last.type==="code"?"[ CODE BLOCK ]":last.text||"MESSAGE"):"NO MESSAGES";
-  item.append(title,sub);item.onclick=()=>{activeChat=chat.id;render();};
+  sub.textContent=chat.last_message||"PRIVATE CONVERSATION";
+  item.append(title,sub);
+  item.onclick=async()=>{activeChat=chat.id;renderChats();await refreshActiveChat();};
   list.appendChild(item);
  });
 }
+
 function renderMessages(){
- const chat=currentChat(),area=document.getElementById("messages");area.innerHTML="";
- if(!chat){area.innerHTML='<div class="welcome">CONNECT TO GITHUB OR CREATE A CHANNEL</div>';return;}
+ const chat=chats.find(c=>c.id===activeChat);
+ const area=document.getElementById("messages");area.innerHTML="";
+ if(!chat){
+  area.innerHTML='<div class="welcome"><div class="symbol">[ SC ]</div><h2>SECURECHAT TERMINAL</h2><div>WELCOME TO PRIVATE NETWORK</div><div>CREATE A PRIVATE CHAT TO BEGIN</div></div>';
+  document.getElementById("chatTitle").textContent="SECURECHAT TERMINAL";
+  document.getElementById("chatSubtitle").textContent="SELECT A CONVERSATION";
+  return;
+ }
  document.getElementById("chatTitle").textContent=chat.name;
- document.getElementById("chatSubtitle").textContent=chat.type==="group"?"GROUP CHANNEL":"CHAT CHANNEL";
- if(!chat.messages?.length){
-  area.innerHTML='<div class="welcome"><div class="symbol">[ SC ]</div><h2>'+escapeHTML(chat.name)+'</h2><div>NO MESSAGES FOUND</div><div>START COMMUNICATING</div></div>';return;
+ document.getElementById("chatSubtitle").textContent="PRIVATE CHAT // @"+chat.username;
+ if(!chat.messages.length){
+  area.innerHTML='<div class="welcome"><div class="symbol">[ SC ]</div><h2>'+escapeHTML(chat.name)+'</h2><div>NO MESSAGES FOUND</div><div>START COMMUNICATING</div></div>';
+  return;
  }
  chat.messages.forEach(msg=>{
-  const box=document.createElement("div");box.className="message"+(msg.mine?" mine":"");
-  const sender=document.createElement("div");sender.className="sender";sender.textContent=msg.mine?(gh.username||"YOU"):(msg.sender||"GITHUB USER");box.appendChild(sender);
-  if(msg.type==="code"){
+  let payload={type:"text",text:msg.message};
+  try{const parsed=JSON.parse(msg.message);if(parsed&&parsed.sc_type)payload=parsed;}catch(e){}
+  const box=document.createElement("div");
+  box.className="message"+(msg.sender_id===me.id?" mine":"");
+  const sender=document.createElement("div");
+  sender.className="sender";
+  sender.textContent=msg.sender_id===me.id?"YOU":chat.name;
+  box.appendChild(sender);
+  if(payload.sc_type==="code"){
    const cb=document.createElement("div");cb.className="code-message";
    const h=document.createElement("div");h.className="code-header";
-   const f=document.createElement("span");f.className="code-filename";f.textContent=msg.filename||"code.txt";
-   const copy=document.createElement("button");copy.className="copy-btn";copy.textContent="COPY CODE";copy.onclick=()=>copyCode(msg.code,copy);
-   h.append(f,copy);const pre=document.createElement("pre");pre.className="code-content";
-   const code=document.createElement("code");code.textContent=msg.code||"";pre.appendChild(code);cb.append(h,pre);box.appendChild(cb);
+   const f=document.createElement("span");f.className="code-filename";
+   f.textContent=payload.filename||"code.txt";
+   const copy=document.createElement("button");copy.className="copy-btn";
+   copy.textContent="COPY CODE";copy.onclick=()=>copyCode(payload.code||"",copy);
+   h.append(f,copy);
+   const pre=document.createElement("pre");pre.className="code-content";
+   const code=document.createElement("code");code.textContent=payload.code||"";
+   pre.appendChild(code);cb.append(h,pre);box.appendChild(cb);
   }else{
-   const body=document.createElement("div");body.className="message-text";body.textContent=msg.text||"";box.appendChild(body);
+   const body=document.createElement("div");body.className="message-text";
+   body.textContent=payload.text||msg.message||"";box.appendChild(body);
   }
-  const time=document.createElement("time");time.textContent=msg.time||"";box.appendChild(time);area.appendChild(box);
+  const time=document.createElement("time");
+  time.textContent=formatTime(msg.created_at);box.appendChild(time);area.appendChild(box);
  });
  area.scrollTop=area.scrollHeight;
 }
-function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function getTime(){return new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});}
-function openSettings(){
- document.getElementById("repoOwner").value=gh.owner;
- document.getElementById("repoName").value=gh.repo;
- document.getElementById("githubUser").value=gh.username;
- document.getElementById("githubToken").value="";
- document.getElementById("settingsBg").style.display="grid";
+
+function formatTime(value){
+ if(!value)return "";
+ const d=new Date(value);
+ return isNaN(d)?"":d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
 }
-function closeSettings(){document.getElementById("settingsBg").style.display="none";}
-function updateConnectionUI(){
- document.getElementById("profileUser").textContent="USER: "+(gh.username||"NOT CONNECTED");
- document.getElementById("connectionStatus").textContent=gh.token?"[ STATUS: GITHUB CONNECTED ]":"[ STATUS: LOCAL MODE ]";
- document.querySelector(".online").textContent=gh.token?"● GITHUB LINK ACTIVE":"● LOCAL MODE";
+function escapeHTML(v){
+ return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-function disconnectGitHub(){
- if(polling)clearInterval(polling);polling=null;
- sessionStorage.removeItem("sc_gh_token");localStorage.removeItem("sc_gh_token");
- gh.token="";updateConnectionUI();showToast("GITHUB TOKEN CLEARED");
-}
-async function ghRequest(path,options={}){
- const res=await fetch("https://api.github.com"+path,{
-  ...options,headers:{
-   "Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",
-   "Authorization":"Bearer "+gh.token,"Content-Type":"application/json",
-   ...(options.headers||{})
-  }
- });
- const data=await res.json().catch(()=>({}));
- if(!res.ok)throw new Error(data.message||("GitHub API error "+res.status));
- return data;
-}
-async function connectGitHub(silent=false){
- const owner=document.getElementById("repoOwner").value.trim()||gh.owner;
- const repo=document.getElementById("repoName").value.trim()||gh.repo;
- const username=document.getElementById("githubUser").value.trim()||gh.username;
- const typedToken=document.getElementById("githubToken").value.trim();
- const token=typedToken||gh.token;
- if(!owner||!repo||!username||!token){showToast("OWNER, REPOSITORY, USERNAME AND TOKEN REQUIRED");return;}
- gh={owner,repo,username,token};
- try{
-  const repoInfo=await ghRequest("/repos/"+encodeURIComponent(owner)+"/"+encodeURIComponent(repo));
-  if(repoInfo.permissions&&!repoInfo.permissions.push)throw new Error("Your GitHub account needs write access to this repository.");
-  if(typedToken){
-   if(document.getElementById("rememberToken").checked)localStorage.setItem("sc_gh_token",token);
-   else sessionStorage.setItem("sc_gh_token",token);
-  }
-  localStorage.setItem("sc_gh_config",JSON.stringify({owner,repo,username}));
-  await loadRemoteChannels();
-  if(polling)clearInterval(polling);
-  polling=setInterval(()=>refreshActiveChannel().catch(e=>console.warn(e)),POLL_MS);
-  updateConnectionUI();closeSettings();showToast("GITHUB CONNECTED");
- }catch(e){gh.token="";updateConnectionUI();showToast("CONNECTION FAILED: "+e.message);}
-}
-async function loadRemoteChannels(){
- const issues=await ghRequest(`/repos/${gh.owner}/${gh.repo}/issues?state=open&per_page=100`);
- const channels=issues.filter(x=>!x.pull_request&&x.title.startsWith("SC CHANNEL:"));
- chats=channels.map(x=>({id:x.number,name:x.title.replace(/^SC CHANNEL:\s*/,""),type:"group",messages:[],remote:true}));
- if(!chats.length){activeChat=null;render();return;}
- if(!chats.some(c=>String(c.id)===String(activeChat)))activeChat=chats[0].id;
- await refreshActiveChannel();render();
-}
-async function refreshActiveChannel(){
- if(!gh.token||!activeChat||busy)return;
- const chat=currentChat();if(!chat||!chat.remote)return;
+
+async function refreshActiveChat(){
+ const chat=chats.find(c=>c.id===activeChat);
+ if(!chat||busy)return;
  busy=true;
  try{
-  const comments=await ghRequest(`/repos/${gh.owner}/${gh.repo}/issues/${chat.id}/comments?per_page=100`);
-  chat.messages=comments.map(c=>{
-   let payload;
-   try{payload=JSON.parse(c.body);}catch(e){payload={type:"text",text:c.body};}
-   return {...payload,sender:c.user?.login||"USER",mine:c.user?.login===gh.username,time:new Date(c.created_at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})};
+  const data=await api("/dm/"+encodeURIComponent(chat.username)+"/messages");
+  chat.messages=data.items||[];renderMessages();
+ }catch(e){showToast("LOAD FAILED: "+e.message);}
+ finally{busy=false;}
+}
+
+async function newChat(){
+ const username=prompt("ENTER THE USERNAME OF THE PERSON YOU WANT TO CHAT WITH:");
+ if(!username)return;
+ const clean=username.trim();if(!clean)return;
+ try{
+  const data=await api("/users?q="+encodeURIComponent(clean));
+  const found=(data.items||[]).find(u=>u.username.toLowerCase()===clean.toLowerCase());
+  if(!found){showToast("USER NOT FOUND. USER MUST REGISTER FIRST.");return;}
+  let chat=chats.find(c=>c.id===found.id);
+  if(!chat){
+   chat={id:found.id,username:found.username,name:found.display_name||found.username,last_message:"",messages:[]};
+   chats.unshift(chat);
+  }
+  activeChat=chat.id;renderChats();await refreshActiveChat();
+ }catch(e){showToast("NEW CHAT FAILED: "+e.message);}
+}
+
+async function sendMessage(){
+ const input=document.getElementById("messageInput");
+ const value=input.value.trim();
+ const chat=chats.find(c=>c.id===activeChat);
+ if(!value)return;
+ if(!chat){showToast("CREATE OR SELECT A CHAT FIRST");return;}
+ input.value="";
+ try{
+  await api("/dm/"+encodeURIComponent(chat.username)+"/messages",{
+   method:"POST",body:JSON.stringify({message:value})
   });
-  render();
- }finally{busy=false;}
+  await refreshActiveChat();await loadChats();
+ }catch(e){input.value=value;showToast("SEND FAILED: "+e.message);}
 }
-async function createRemoteChannel(name){
- const issue=await ghRequest(`/repos/${gh.owner}/${gh.repo}/issues`,{method:"POST",body:JSON.stringify({
-  title:"SC CHANNEL: "+name.toUpperCase(),body:"SecureChat channel. Messages are stored as issue comments."
- })});
- const chat={id:issue.number,name:name.toUpperCase(),type:"group",messages:[],remote:true};
- chats.unshift(chat);activeChat=chat.id;render();
-}
-function sendMessage(){
- const input=document.getElementById("messageInput"),textValue=input.value.trim();
- if(!textValue)return;
- if(!gh.token){showToast("CONNECT GITHUB FIRST");return;}
- postMessage({type:"text",text:textValue}).then(()=>{input.value="";}).catch(e=>showToast("SEND FAILED: "+e.message));
-}
-async function postMessage(payload){
- const chat=currentChat();if(!chat||!chat.remote)throw new Error("Select a GitHub channel first.");
- const body=JSON.stringify({...payload,sentAt:new Date().toISOString()});
- await ghRequest(`/repos/${gh.owner}/${gh.repo}/issues/${chat.id}/comments`,{method:"POST",body:JSON.stringify({body})});
- await refreshActiveChannel();
-}
+
 function sendFile(event){
  const file=event.target.files[0];if(!file)return;
- showToast("FILE TRANSFER NOT AVAILABLE IN ISSUES MODE");
- event.target.value="";
+ showToast("FILE UPLOAD IS NOT CONNECTED YET");event.target.value="";
 }
-function newChat(group=false){
- groupMode=group;
- document.getElementById("modalTitle").textContent="CREATE NEW CHANNEL";
- document.getElementById("chatName").value="";
- document.getElementById("modalBg").style.display="grid";
- document.getElementById("chatName").focus();
+
+function openIDE(){
+ document.getElementById("ideBg").style.display="block";
+ updateLineNumbers();document.getElementById("codeEditor").focus();
 }
-function closeModal(){document.getElementById("modalBg").style.display="none";}
-async function createChat(){
- const name=document.getElementById("chatName").value.trim();if(!name)return;
- if(!gh.token){showToast("CONNECT GITHUB FIRST");return;}
- try{await createRemoteChannel(name);closeModal();showToast("CHANNEL CREATED");}
- catch(e){showToast("CREATE FAILED: "+e.message);}
-}
-function openIDE(){document.getElementById("ideBg").style.display="block";updateLineNumbers();document.getElementById("codeEditor").focus();}
 function closeIDE(){document.getElementById("ideBg").style.display="none";}
 function updateLineNumbers(){
- const editor=document.getElementById("codeEditor"),count=editor.value.split("\n").length;
+ const editor=document.getElementById("codeEditor");
+ const count=editor.value.split("\n").length;
  document.getElementById("lineNumbers").textContent=Array.from({length:count},(_,i)=>i+1).join("\n");
  document.getElementById("lineStatus").textContent="LINES: "+count;
 }
 function syncLines(){document.getElementById("lineNumbers").scrollTop=document.getElementById("codeEditor").scrollTop;}
+
 function saveCode(){
- const code=document.getElementById("codeEditor").value,filename=document.getElementById("codeFilename").value.trim()||"untitled.txt",language=document.getElementById("codeLanguage").value;
+ const code=document.getElementById("codeEditor").value;
+ const filename=document.getElementById("codeFilename").value.trim()||"untitled.txt";
+ const language=document.getElementById("codeLanguage").value;
  if(!code.trim()){showToast("EDITOR IS EMPTY");return;}
- savedCodes.push({id:crypto.randomUUID(),filename,language,code,savedAt:new Date().toISOString()});saveCodeData();
- document.getElementById("editorStatus").textContent="SAVED: "+filename;showToast("CODE SAVED LOCALLY");
+ savedCodes.push({id:crypto.randomUUID(),filename,language,code,savedAt:new Date().toISOString()});
+ localStorage.setItem(CODE_KEY,JSON.stringify(savedCodes));
+ document.getElementById("editorStatus").textContent="SAVED: "+filename;
+ showToast("CODE SAVED LOCALLY");
 }
 function downloadCode(){
- const code=document.getElementById("codeEditor").value,filename=document.getElementById("codeFilename").value.trim()||"untitled.txt";
+ const code=document.getElementById("codeEditor").value;
+ const filename=document.getElementById("codeFilename").value.trim()||"untitled.txt";
  if(!code.trim()){showToast("EDITOR IS EMPTY");return;}
- const blob=new Blob([code],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);showToast("FILE DOWNLOAD STARTED");
+ const blob=new Blob([code],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
+ showToast("FILE DOWNLOAD STARTED");
 }
+
 async function sendCode(){
- const code=document.getElementById("codeEditor").value,filename=document.getElementById("codeFilename").value.trim()||"code.txt",language=document.getElementById("codeLanguage").value;
+ const code=document.getElementById("codeEditor").value;
+ const filename=document.getElementById("codeFilename").value.trim()||"code.txt";
+ const language=document.getElementById("codeLanguage").value;
+ const chat=chats.find(c=>c.id===activeChat);
  if(!code.trim()){showToast("NOTHING TO SEND");return;}
- if(!gh.token){showToast("CONNECT GITHUB FIRST");return;}
- try{await postMessage({type:"code",code,filename,language});closeIDE();showToast("CODE SENT");}
- catch(e){showToast("SEND FAILED: "+e.message);}
+ if(!chat){showToast("SELECT A CHAT FIRST");return;}
+ try{
+  await api("/dm/"+encodeURIComponent(chat.username)+"/messages",{
+   method:"POST",
+   body:JSON.stringify({message:JSON.stringify({sc_type:"code",filename,language,code})})
+  });
+  closeIDE();await refreshActiveChat();showToast("CODE SENT");
+ }catch(e){showToast("SEND FAILED: "+e.message);}
 }
-function clearEditor(){if(!confirm("CLEAR THE EDITOR?"))return;document.getElementById("codeEditor").value="";updateLineNumbers();}
+function clearEditor(){
+ if(!confirm("CLEAR THE EDITOR?"))return;
+ document.getElementById("codeEditor").value="";updateLineNumbers();
+}
 async function copyCode(code,button){
- try{await navigator.clipboard.writeText(code);}catch(e){
-  const area=document.createElement("textarea");area.value=code;document.body.appendChild(area);area.select();document.execCommand("copy");area.remove();
+ try{await navigator.clipboard.writeText(code);}
+ catch(e){
+  const area=document.createElement("textarea");area.value=code;
+  document.body.appendChild(area);area.select();document.execCommand("copy");area.remove();
  }
- button.textContent="COPIED!";setTimeout(()=>button.textContent="COPY CODE",1500);
+ button.textContent="COPIED!";
+ setTimeout(()=>button.textContent="COPY CODE",1500);
 }
-function showToast(message){const t=document.getElementById("toast");t.textContent="[ "+message+" ]";t.style.display="block";setTimeout(()=>t.style.display="none",3500);}
-document.getElementById("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage();});
-document.getElementById("chatName").addEventListener("keydown",e=>{if(e.key==="Enter")createChat();});
-document.getElementById("codeEditor").addEventListener("keydown",e=>{
- if(e.key==="Tab"){e.preventDefault();const el=e.target,s=el.selectionStart,en=el.selectionEnd;el.setRangeText("    ",s,en,"end");updateLineNumbers();}
+function showToast(message){
+ const t=document.getElementById("toast");
+ t.textContent="[ "+message+" ]";t.style.display="block";
+ setTimeout(()=>t.style.display="none",3500);
+}
+document.getElementById("messageInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
 });
-loadData();
+document.getElementById("codeEditor").addEventListener("keydown",e=>{
+ if(e.key==="Tab"){
+  e.preventDefault();const el=e.target,s=el.selectionStart,en=el.selectionEnd;
+  el.setRangeText("    ",s,en,"end");updateLineNumbers();
+ }
+});
+if(token)startApp();else render();
 </script>
 </body>
 </html>
