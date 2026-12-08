@@ -5,143 +5,702 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SECURECHAT // TERMINAL</title>
+
 <style>
-:root{--bg:#050806;--panel:#090f0b;--panel2:#0d1710;--green:#00ff66;--green2:#00bd4d;--text:#b8ffc9;--muted:#52765d;--border:#173b24;--red:#ff4545}
+:root{
+--bg:#050806;--panel:#090f0b;--panel2:#0d1710;
+--green:#00ff66;--green2:#00bd4d;--text:#b8ffc9;
+--muted:#52765d;--border:#173b24;--red:#ff4545
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--green);font-family:Consolas,"Courier New",monospace;height:100vh;overflow:hidden;font-size:13px}
-button,input,textarea{font-family:inherit}button{cursor:pointer}
+body{
+margin:0;background:var(--bg);color:var(--green);
+font-family:Consolas,"Courier New",monospace;
+height:100vh;overflow:hidden;font-size:13px
+}
+button,input,textarea,select{font-family:inherit}
+button{cursor:pointer}
 .app{height:100vh;display:flex}
-.sidebar{width:290px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.sidebar{
+width:290px;flex-shrink:0;background:var(--panel);
+border-right:1px solid var(--border);
+display:flex;flex-direction:column
+}
 .brand{padding:22px 18px;border-bottom:1px solid var(--border)}
-.brand h1{margin:0;font-size:19px;letter-spacing:3px;text-shadow:0 0 12px #00ff6680}
+.brand h1{
+margin:0;font-size:19px;letter-spacing:3px;
+text-shadow:0 0 12px #00ff6680
+}
 .brand small{display:block;color:var(--muted);margin-top:7px}
-.profile{margin:13px;padding:12px;background:var(--panel2);border:1px solid var(--border)}
+.profile{
+margin:13px;padding:12px;background:var(--panel2);
+border:1px solid var(--border)
+}
 .profile strong{display:block;color:var(--text)}
 .profile small{color:var(--green);display:block;margin-top:6px}
-.section{color:var(--muted);padding:13px 15px 7px;font-size:11px;letter-spacing:2px}
+.section{
+color:var(--muted);padding:13px 15px 7px;
+font-size:11px;letter-spacing:2px
+}
 .actions{display:flex;gap:7px;padding:0 12px}
-.btn{background:#0b160e;color:var(--green);border:1px solid var(--border);padding:9px 10px;font-size:11px}
+.btn{
+background:#0b160e;color:var(--green);
+border:1px solid var(--border);padding:9px 10px;font-size:11px
+}
 .btn:hover{border-color:var(--green);box-shadow:0 0 8px #00ff6630}
 .btn.primary{background:#003b19;border-color:var(--green)}
 .chat-list{flex:1;overflow:auto;padding:7px}
-.chat-item{padding:12px 10px;border:1px solid transparent;margin-bottom:5px;cursor:pointer}
-.chat-item:hover,.chat-item.active{background:var(--panel2);border-color:var(--border)}
+.chat-item{
+padding:12px 10px;border:1px solid transparent;
+margin-bottom:5px;cursor:pointer
+}
+.chat-item:hover,.chat-item.active{
+background:var(--panel2);border-color:var(--border)
+}
 .chat-item.active{border-left:3px solid var(--green)}
 .chat-item strong{display:block;color:var(--text)}
-.chat-item small{display:block;color:var(--muted);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.footer{border-top:1px solid var(--border);padding:12px;text-align:center;color:var(--muted);font-size:10px}
+.chat-item small{
+display:block;color:var(--muted);margin-top:6px;
+overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.footer{
+border-top:1px solid var(--border);padding:12px;
+text-align:center;color:var(--muted);font-size:10px
+}
 .main{flex:1;display:flex;flex-direction:column;min-width:0}
-.topbar{height:65px;flex-shrink:0;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:15px}
-.top-title{flex:1}.top-title strong{color:var(--text);letter-spacing:1px}
+.topbar{
+height:65px;flex-shrink:0;background:var(--panel);
+border-bottom:1px solid var(--border);
+display:flex;align-items:center;padding:0 18px;gap:15px
+}
+.top-title{flex:1}
+.top-title strong{color:var(--text);letter-spacing:1px}
 .top-title small{display:block;color:var(--muted);margin-top:5px}
 .online{font-size:10px;color:var(--green)}
-.messages{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:15px}
+.messages{
+flex:1;overflow:auto;padding:22px;
+display:flex;flex-direction:column;gap:15px
+}
 .welcome{margin:auto;text-align:center;color:var(--muted);line-height:2}
 .welcome h2{color:var(--green);letter-spacing:3px}
 .welcome .symbol{font-size:45px;text-shadow:0 0 20px var(--green)}
-.message{max-width:min(78%,650px);align-self:flex-start;background:#0a150d;border:1px solid var(--border);padding:12px 14px;overflow-wrap:anywhere}
+.message{
+max-width:min(78%,650px);align-self:flex-start;
+background:#0a150d;border:1px solid var(--border);
+padding:12px 14px;overflow-wrap:anywhere
+}
 .message.mine{align-self:flex-end;border-right:3px solid var(--green)}
 .sender{color:var(--green);font-size:10px;margin-bottom:8px}
 .message-text{color:var(--text);white-space:pre-wrap;line-height:1.8}
-.message time{display:block;color:var(--muted);font-size:9px;text-align:right;margin-top:8px}
-.composer{background:var(--panel);border-top:1px solid var(--border);padding:12px 16px}
-.composer-inner{display:flex;gap:8px;align-items:center;border:1px solid var(--border);padding:7px;background:#050906}
-.composer input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--green);padding:9px;font-size:13px}
-.send{background:#003b19;color:var(--green);border:1px solid var(--green);padding:10px 17px}
+.message time{
+display:block;color:var(--muted);font-size:9px;
+text-align:right;margin-top:8px
+}
+.composer{
+background:var(--panel);border-top:1px solid var(--border);
+padding:12px 16px
+}
+.composer-inner{
+display:flex;gap:8px;align-items:center;
+border:1px solid var(--border);padding:7px;background:#050906
+}
+.composer input{
+flex:1;min-width:0;background:transparent;border:0;
+outline:0;color:var(--green);padding:9px;font-size:13px
+}
+.send{
+background:#003b19;color:var(--green);
+border:1px solid var(--green);padding:10px 17px
+}
 .send:hover{background:#075a28}
-.icon-btn{background:transparent;border:0;color:var(--green);font-size:18px;padding:6px}
+.icon-btn{
+background:transparent;border:0;color:var(--green);
+font-size:18px;padding:6px
+}
 .hint{text-align:center;color:var(--muted);font-size:10px;margin-top:8px}
 .code-message{border:1px solid #176a36;background:#020503;margin-top:5px}
-.code-header{background:#0b1c10;padding:9px 11px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.code-header{
+background:#0b1c10;padding:9px 11px;display:flex;
+align-items:center;gap:10px;border-bottom:1px solid var(--border)
+}
 .code-filename{flex:1;color:#83ffa5;font-size:11px}
-.copy-btn{background:#003b19;color:var(--green);border:1px solid #176a36;padding:6px 10px;font-size:10px}
-.copy-btn:hover{background:#075a28}
-.code-content{padding:13px;overflow:auto;color:#aaffbb;font-size:12px;line-height:1.7;white-space:pre;max-height:400px;tab-size:4}
-.ide-bg{position:fixed;inset:0;background:#000d;display:none;z-index:20;padding:18px}
-.ide{width:100%;height:100%;max-width:1250px;margin:auto;background:#070c08;border:1px solid #176a36;display:flex;flex-direction:column;box-shadow:0 0 30px #00ff6615}
-.ide-header{height:48px;display:flex;align-items:center;padding:0 14px;background:#0d1710;border-bottom:1px solid var(--border);gap:10px}
+.copy-btn{
+background:#003b19;color:var(--green);
+border:1px solid #176a36;padding:6px 10px;font-size:10px
+}
+.code-content{
+padding:13px;overflow:auto;color:#aaffbb;font-size:12px;
+line-height:1.7;white-space:pre;max-height:400px;tab-size:4
+}
+.ide-bg{
+position:fixed;inset:0;background:#000d;display:none;
+z-index:20;padding:18px
+}
+.ide{
+width:100%;height:100%;max-width:1250px;margin:auto;
+background:#070c08;border:1px solid #176a36;
+display:flex;flex-direction:column;box-shadow:0 0 30px #00ff6615
+}
+.ide-header{
+height:48px;display:flex;align-items:center;padding:0 14px;
+background:#0d1710;border-bottom:1px solid var(--border);gap:10px
+}
 .ide-header strong{flex:1;letter-spacing:2px}
-.ide-header button{background:transparent;color:var(--green);border:1px solid var(--border);padding:6px 10px}
-.ide-toolbar{display:flex;gap:8px;align-items:center;padding:10px;border-bottom:1px solid var(--border);flex-wrap:wrap}
-.ide-toolbar input{background:#030604;color:var(--green);border:1px solid var(--border);padding:8px;outline:none;min-width:100px}
+.ide-header button{
+background:transparent;color:var(--green);
+border:1px solid var(--border);padding:6px 10px
+}
+.ide-toolbar{
+display:flex;gap:8px;align-items:center;padding:10px;
+border-bottom:1px solid var(--border);flex-wrap:wrap
+}
+.ide-toolbar input,.ide-toolbar select{
+background:#030604;color:var(--green);
+border:1px solid var(--border);padding:8px;outline:none
+}
 .ide-toolbar .filename{width:180px}
-.ide-toolbar select{background:#030604;color:var(--green);border:1px solid var(--border);padding:8px}
 .editor-area{flex:1;display:flex;min-height:0}
-.line-numbers{width:48px;background:#090f0b;color:#41634a;padding:14px 10px;text-align:right;overflow:hidden;white-space:pre;line-height:1.65;user-select:none}
-#codeEditor{flex:1;resize:none;background:#050906;color:#baffc8;border:0;outline:0;padding:14px;font:13px/1.65 Consolas,"Courier New",monospace;tab-size:4;white-space:pre;overflow:auto}
-.ide-status{padding:8px 12px;background:#0d1710;border-top:1px solid var(--border);color:var(--muted);font-size:10px;display:flex;justify-content:space-between}
-.ide-bottom{padding:10px;display:flex;gap:8px;border-top:1px solid var(--border);flex-wrap:wrap}
-.ide-bottom button{padding:9px 13px;background:#0b160e;border:1px solid var(--border);color:var(--green)}
-.ide-bottom button.highlight{background:#003b19;border-color:var(--green)}
-.ide-bottom button:hover{border-color:var(--green)}
-.toast{position:fixed;bottom:20px;left:20px;background:#003b19;border:1px solid var(--green);color:var(--green);padding:12px 16px;display:none;z-index:150}
-.auth-bg{position:fixed;inset:0;background:#030604;z-index:100;display:grid;place-items:center;padding:18px}
-.auth-card{width:min(420px,95vw);background:#090f0b;border:1px solid #00ff66;padding:28px;box-shadow:0 0 35px #00ff6620}
-.auth-card h1{text-align:center;letter-spacing:5px;text-shadow:0 0 12px #00ff6680}
-.auth-card p{text-align:center;color:#52765d;font-size:11px;margin-bottom:22px}
-.auth-card input{width:100%;margin:7px 0;padding:12px;background:#030604;color:#b8ffc9;border:1px solid #173b24;outline:none}
-.auth-actions{display:flex;gap:8px;margin-top:12px}.auth-actions button{flex:1;padding:12px}
-.auth-note{min-height:22px;color:#ff7777;font-size:11px;margin-top:12px;white-space:pre-wrap}
+.line-numbers{
+width:48px;background:#090f0b;color:#41634a;
+padding:14px 10px;text-align:right;overflow:hidden;
+white-space:pre;line-height:1.65;user-select:none
+}
+#codeEditor{
+flex:1;resize:none;background:#050906;color:#baffc8;
+border:0;outline:0;padding:14px;
+font:13px/1.65 Consolas,"Courier New",monospace;
+tab-size:4;white-space:pre;overflow:auto
+}
+.ide-status{
+padding:8px 12px;background:#0d1710;
+border-top:1px solid var(--border);color:var(--muted);
+font-size:10px;display:flex;justify-content:space-between
+}
+.ide-bottom{
+padding:10px;display:flex;gap:8px;
+border-top:1px solid var(--border);flex-wrap:wrap
+}
+.ide-bottom button{
+padding:9px 13px;background:#0b160e;
+border:1px solid var(--border);color:var(--green)
+}
+.ide-bottom button.highlight{
+background:#003b19;border-color:var(--green)
+}
+.toast{
+position:fixed;bottom:20px;left:20px;background:#003b19;
+border:1px solid var(--green);color:var(--green);
+padding:12px 16px;display:none;z-index:150;
+max-width:90vw;overflow-wrap:anywhere
+}
+.auth-bg{
+position:fixed;inset:0;background:#030604;z-index:100;
+display:grid;place-items:center;padding:18px
+}
+.auth-card{
+width:min(420px,95vw);background:#090f0b;
+border:1px solid #00ff66;padding:28px;
+box-shadow:0 0 35px #00ff6620
+}
+.auth-card h1{
+text-align:center;letter-spacing:5px;
+text-shadow:0 0 12px #00ff6680
+}
+.auth-card p{
+text-align:center;color:#52765d;font-size:11px;margin-bottom:22px
+}
+.auth-card input{
+width:100%;margin:7px 0;padding:12px;
+background:#030604;color:#b8ffc9;
+border:1px solid #173b24;outline:none
+}
+.auth-actions{display:flex;gap:8px;margin-top:12px}
+.auth-actions button{flex:1;padding:12px}
+.auth-note{
+min-height:22px;color:#ff7777;font-size:11px;
+margin-top:12px;white-space:pre-wrap
+}
 @media(max-width:650px){
- .sidebar{width:75px}
- .brand h1,.brand small,.profile strong,.profile small,.section,.actions span,.chat-item strong,.chat-item small,.footer{display:none}
- .brand{padding:18px 5px;text-align:center}.profile{padding:8px 2px;text-align:center}
- .actions{padding:5px;flex-direction:column}.actions button{padding:10px 3px}
- .chat-item{padding:14px 5px;text-align:center}.message{max-width:94%}.messages{padding:12px}
+.sidebar{width:75px}
+.brand h1,.brand small,.profile strong,.profile small,
+.section,.actions span,.chat-item strong,.chat-item small,.footer{display:none}
+.brand{padding:18px 5px;text-align:center}
+.profile{padding:8px 2px;text-align:center}
+.actions{padding:5px;flex-direction:column}
+.actions button{padding:10px 3px}
+.chat-item{padding:14px 5px;text-align:center}
+.message{max-width:94%}
+.messages{padding:12px}
 }
 </style>
 </head>
+
 <body>
 <div class="app">
 <aside class="sidebar">
- <div class="brand"><h1>SECURECHAT</h1><small> // PRIVATE COMMUNICATION SYSTEM</small></div>
- <div class="profile">
-  <strong id="profileUser">USER: NOT LOGGED IN</strong>
-  <small id="connectionStatus">[ STATUS: OFFLINE ]</small>
- </div>
- <div class="section">COMMANDS</div>
- <div class="actions">
-  <button class="btn primary" onclick="newChat()">[ + ] <span>NEW CHAT</span></button>
-  <button class="btn" onclick="logout()">[ OUT ] <span>LOG OUT</span></button>
- </div>
- <div class="section">CONVERSATIONS</div>
- <div class="chat-list" id="chatList"></div>
- <div class="footer">SECURECHAT SYSTEM // V1.1</div>
+<div class="brand">
+<h1>SECURECHAT</h1>
+<small>// PRIVATE COMMUNICATION SYSTEM</small>
+</div>
+
+<div class="profile">
+<strong id="profileUser">USER: NOT LOGGED IN</strong>
+<small id="connectionStatus">[ STATUS: OFFLINE ]</small>
+</div>
+
+<div class="section">COMMANDS</div>
+<div class="actions">
+<button class="btn primary" onclick="newChat()">[ + ] <span>NEW CHAT</span></button>
+<button class="btn" onclick="logout()">[ OUT ] <span>LOG OUT</span></button>
+</div>
+
+<div class="section">CONVERSATIONS</div>
+<div class="chat-list" id="chatList"></div>
+<div class="footer">SECURECHAT SYSTEM // V1.1</div>
 </aside>
+
 <main class="main">
- <header class="topbar">
-  <div class="top-title"><strong id="chatTitle">SECURECHAT TERMINAL</strong><small id="chatSubtitle">SELECT A CONVERSATION</small></div>
-  <div class="online">● API CONNECTING</div>
-  <button class="btn" onclick="openIDE()">[ IDE ]</button>
- </header>
- <section class="messages" id="messages">
-  <div class="welcome"><div class="symbol">[ SC ]</div><h2>SECURECHAT TERMINAL</h2><div>WELCOME TO PRIVATE NETWORK</div><div>SELECT A CHAT OR CREATE A NEW ONE</div></div>
- </section>
- <footer class="composer">
-  <div class="composer-inner">
-   <button class="icon-btn" onclick="openIDE()" title="Open IDE">{ }</button>
-   <label class="icon-btn" title="Attach file">📎<input id="fileInput" type="file" hidden onchange="sendFile(event)"></label>
-   <input id="messageInput" placeholder="TYPE YOUR MESSAGE..." autocomplete="off">
-   <button class="send" onclick="sendMessage()">SEND &gt;</button>
-  </div>
-  <div class="hint">ENTER = SEND MESSAGE // { } = OPEN CODE IDE</div>
- </footer>
+<header class="topbar">
+<div class="top-title">
+<strong id="chatTitle">SECURECHAT TERMINAL</strong>
+<small id="chatSubtitle">SELECT A CONVERSATION</small>
+</div>
+<div class="online">● API CONNECTING</div>
+<button class="btn" onclick="openIDE()">[ IDE ]</button>
+</header>
+
+<section class="messages" id="messages">
+<div class="welcome">
+<div class="symbol">[ SC ]</div>
+<h2>SECURECHAT TERMINAL</h2>
+<div>WELCOME TO PRIVATE NETWORK</div>
+<div>SELECT A CHAT OR CREATE A NEW ONE</div>
+</div>
+</section>
+
+<footer class="composer">
+<div class="composer-inner">
+<button class="icon-btn" onclick="openIDE()" title="Open IDE">{ }</button>
+<label class="icon-btn" title="Attach file">
+📎
+<input id="fileInput" type="file" hidden onchange="sendFile(event)">
+</label>
+<input id="messageInput" placeholder="TYPE YOUR MESSAGE..." autocomplete="off">
+<button class="send" onclick="sendMessage()">SEND &gt;</button>
+</div>
+<div class="hint">ENTER = SEND MESSAGE // { } = OPEN CODE IDE</div>
+</footer>
 </main>
 </div>
 
 <div class="ide-bg" id="ideBg">
- <div class="ide">
-  <div class="ide-header"><strong>SECURECHAT // CODE IDE</strong><span style="color:#52765d;font-size:10px">LOCAL EDITOR</span><button onclick="closeIDE()">[ X ]</button></div>
-  <div class="ide-toolbar">
-   <input class="filename" id="codeFilename" value="untitled.py" placeholder="FILENAME">
-   <select id="codeLanguage">
-    <option value="python">Python</option><option value="javascript">JavaScript</option><option value="html">HTML</option><option value="css">CSS</option><option value="json">JSON</option><option value="bash">Bash / CMD</option><option value="text">Plain Text</option>
-   </select>
-   <button class="btn" onclick="saveCode()">[ SAVE ]</button>
-  </div>
-  <div class="editor-area">
-   <div class="line-numbers" id="lineNumbers">1</div>
-   <textarea id="codeEditor" spellcheck="false" placeholder="# Write your code here..." oninput="updateLineNumbers()" onscroll="syncLines()"></textarea>
+<div class="ide">
+<div class="ide-header">
+<strong>SECURECHAT // CODE IDE</strong>
+<span style="color:#52765d;font-size:10px">LOCAL EDITOR</span>
+<button onclick="closeIDE()">[ X ]</button>
+</div>
+
+<div class="ide-toolbar">
+<input class="filename" id="codeFilename" value="untitled.py" placeholder="FILENAME">
+<select id="codeLanguage">
+<option value="python">Python</option>
+<option value="javascript">JavaScript</option>
+<option value="html">HTML</option>
+<option value="css">CSS</option>
+<option value="json">JSON</option>
+<option value="bash">Bash / CMD</option>
+<option value="text">Plain Text</option>
+</select>
+<button class="btn" onclick="saveCode()">[ SAVE ]</button>
+</div>
+
+<div class="editor-area">
+<div class="line-numbers" id="lineNumbers">1</div>
+<textarea id="codeEditor" spellcheck="false"
+placeholder="# Write your code here..."
+oninput="updateLineNumbers()" onscroll="syncLines()"></textarea>
+</div>
+
+<div class="ide-status">
+<span id="editorStatus">READY</span>
+<span id="lineStatus">LINES: 1</span>
+</div>
+
+<div class="ide-bottom">
+<button onclick="saveCode()">SAVE CODE</button>
+<button onclick="downloadCode()">DOWNLOAD FILE</button>
+<button class="highlight" onclick="sendCode()">SEND CODE TO CHAT &gt;</button>
+<button onclick="clearEditor()">CLEAR</button>
+</div>
+</div>
+</div>
+
+<div class="auth-bg" id="authBg">
+<div class="auth-card">
+<h1>SECURECHAT</h1>
+<p>// PRIVATE COMMUNICATION SYSTEM</p>
+<input id="authUsername" autocomplete="username" placeholder="USERNAME (3-24 CHARACTERS)">
+<input id="authDisplay" autocomplete="name" placeholder="DISPLAY NAME (REGISTER ONLY)">
+<input id="authPassword" type="password" autocomplete="current-password" placeholder="PASSWORD (MINIMUM 8 CHARACTERS)">
+<div class="auth-actions">
+<button class="btn primary" onclick="authenticate('login')">LOGIN</button>
+<button class="btn" onclick="authenticate('register')">REGISTER</button>
+</div>
+<div class="auth-note" id="authNote"></div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* API CONFIGURATION */
+const API = "https://securechat-api.keikhasalar.workers.dev/api";
+const TOKEN_KEY = "securechat_api_token";
+const CODE_KEY = "securechat_saved_codes_v1";
+const POLL_MS = 4000;
+
+let token = sessionStorage.getItem(TOKEN_KEY) || "";
+let me = null;
+let chats = [];
+let activeChat = null;
+let polling = null;
+let busy = false;
+let savedCodes = [];
+let toastTimer = null;
+
+try {
+    savedCodes = JSON.parse(localStorage.getItem(CODE_KEY) || "[]");
+    if (!Array.isArray(savedCodes)) savedCodes = [];
+} catch (e) {
+    savedCodes = [];
+}
+
+/* API REQUEST */
+async function api(path, options = {}) {
+    const opts = options && typeof options === "object" ? options : {};
+    const headers = {
+        ...(opts.headers || {})
+    };
+
+    if (opts.body && !headers["Content-Type"]) {
+        headers["Content-Type"] = "application/json";
+    }
+
+    if (token) {
+        headers.Authorization = "Bearer " + token;
+    }
+
+    let response;
+
+    try {
+        response = await fetch(API + path, {
+            method: opts.method || "GET",
+            headers,
+            body: opts.body,
+            cache: "no-store"
+        });
+    } catch (error) {
+        throw new Error("NETWORK ERROR: " + error.message);
+    }
+
+    const raw = await response.text();
+    let data = {};
+
+    try {
+        data = raw ? JSON.parse(raw) : {};
+    } catch (e) {
+        data = { error: raw || "INVALID SERVER RESPONSE" };
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            data.error || data.message || ("HTTP " + response.status)
+        );
+    }
+
+    return data;
+}
+
+function authMessage(message) {
+    document.getElementById("authNote").textContent = message || "";
+}
+
+function showToast(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.style.display = "block";
+
+    if (toastTimer) clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        toast.style.display = "none";
+    }, 3500);
+}
+
+/* LOGIN / REGISTER */
+async function authenticate(mode) {
+    const username = document.getElementById("authUsername").value.trim();
+    const password = document.getElementById("authPassword").value;
+    const display_name =
+        document.getElementById("authDisplay").value.trim() || username;
+
+    if (!username || !password) {
+        authMessage("ENTER USERNAME AND PASSWORD");
+        return;
+    }
+
+    if (mode === "register" && password.length < 8) {
+        authMessage("PASSWORD MUST HAVE AT LEAST 8 CHARACTERS");
+        return;
+    }
+
+    try {
+        authMessage("CONNECTING TO SERVER...");
+
+        const data = await api("/" + mode, {
+            method: "POST",
+            body: JSON.stringify({
+                username,
+                password,
+                display_name
+            })
+        });
+
+        if (!data.token) {
+            throw new Error("SERVER DID NOT RETURN A SESSION TOKEN");
+        }
+
+        token = data.token;
+        sessionStorage.setItem(TOKEN_KEY, token);
+
+        me = data.user || null;
+
+        await startApp();
+
+    } catch (error) {
+        authMessage("ERROR: " + error.message);
+    }
+}
+
+/* START APPLICATION */
+async function startApp() {
+    try {
+        const data = await api("/me");
+
+        me = data.user || data;
+
+        if (!me || !me.id) {
+            throw new Error("INVALID USER SESSION");
+        }
+
+        document.getElementById("authBg").style.display = "none";
+
+        document.getElementById("profileUser").textContent =
+            "USER: " + (me.display_name || me.username);
+
+        document.getElementById("connectionStatus").textContent =
+            "[ STATUS: AUTHENTICATED ]";
+
+        document.querySelector(".online").textContent =
+            "● SECURECHAT API ONLINE";
+
+        await loadChats();
+
+        if (polling) clearInterval(polling);
+
+        polling = setInterval(() => {
+            loadChats().catch(error => {
+                console.warn("POLL ERROR:", error);
+            });
+        }, POLL_MS);
+
+    } catch (error) {
+        token = "";
+        me = null;
+        sessionStorage.removeItem(TOKEN_KEY);
+
+        document.getElementById("authBg").style.display = "grid";
+        document.getElementById("profileUser").textContent =
+            "USER: NOT LOGGED IN";
+        document.getElementById("connectionStatus").textContent =
+            "[ STATUS: OFFLINE ]";
+
+        authMessage("SESSION ERROR: " + error.message);
+    }
+}
+
+/* LOGOUT */
+async function logout() {
+    try {
+        if (token) {
+            await api("/logout", {
+                method: "POST",
+                body: "{}"
+            });
+        }
+    } catch (error) {
+        console.warn("LOGOUT:", error);
+    }
+
+    if (polling) clearInterval(polling);
+
+    polling = null;
+    token = "";
+    me = null;
+    chats = [];
+    activeChat = null;
+
+    sessionStorage.removeItem(TOKEN_KEY);
+
+    document.getElementById("authBg").style.display = "grid";
+    document.getElementById("profileUser").textContent =
+        "USER: NOT LOGGED IN";
+    document.getElementById("connectionStatus").textContent =
+        "[ STATUS: OFFLINE ]";
+
+    document.querySelector(".online").textContent = "● API CONNECTING";
+
+    render();
+    authMessage("YOU HAVE BEEN LOGGED OUT");
+}
+
+/* LOAD CONVERSATIONS */
+async function loadChats() {
+    if (!token) return;
+
+    const data = await api("/dm");
+    const old = activeChat;
+
+    chats = (data.items || []).map(user => ({
+        id: user.user_id || user.id,
+        username: user.username,
+        name: user.display_name || user.username,
+        last_message: user.last_message || "",
+        messages: []
+    }));
+
+    if (old && chats.some(chat => chat.id === old)) {
+        activeChat = old;
+    } else {
+        activeChat = chats[0]?.id || null;
+    }
+
+    renderChats();
+
+    if (activeChat) {
+        await refreshActiveChat();
+    } else {
+        renderMessages();
+    }
+}
+
+function render() {
+    renderChats();
+    renderMessages();
+}
+
+function renderChats() {
+    const list = document.getElementById("chatList");
+    list.innerHTML = "";
+
+    chats.forEach(chat => {
+        const item = document.createElement("div");
+
+        item.className =
+            "chat-item" + (chat.id === activeChat ? " active" : "");
+
+        const title = document.createElement("strong");
+        title.textContent = "[ CHAT ] " + chat.name;
+
+        const sub = document.createElement("small");
+        sub.textContent = chat.last_message || "PRIVATE CONVERSATION";
+
+        item.append(title, sub);
+
+        item.onclick = async () => {
+            activeChat = chat.id;
+            renderChats();
+            await refreshActiveChat();
+        };
+
+        list.appendChild(item);
+    });
+}
+
+/* RENDER MESSAGES */
+function renderMessages() {
+    const chat = chats.find(item => item.id === activeChat);
+    const area = document.getElementById("messages");
+
+    area.innerHTML = "";
+
+    if (!chat) {
+        area.innerHTML =
+            '<div class="welcome">' +
+            '<div class="symbol">[ SC ]</div>' +
+            '<h2>SECURECHAT TERMINAL</h2>' +
+            '<div>WELCOME TO PRIVATE NETWORK</div>' +
+            '<div>CREATE A PRIVATE CHAT TO BEGIN</div>' +
+            '</div>';
+
+        document.getElementById("chatTitle").textContent =
+            "SECURECHAT TERMINAL";
+
+        document.getElementById("chatSubtitle").textContent =
+            "SELECT A CONVERSATION";
+
+        return;
+    }
+
+    document.getElementById("chatTitle").textContent = chat.name;
+
+    document.getElementById("chatSubtitle").textContent =
+        "PRIVATE CHAT // @" + chat.username;
+
+    if (!chat.messages.length) {
+        area.innerHTML =
+            '<div class="welcome">' +
+            '<div class="symbol">[ SC ]</div>' +
+            '<h2>' + escapeHTML(chat.name) + '</h2>' +
+            '<div>NO MESSAGES FOUND</div>' +
+            '<div>START COMMUNICATING</div>' +
+            '</div>';
+
+        return;
+    }
+
+    chat.messages.forEach(msg => {
+        let payload = {
+            type: "text",
+            text: msg.message
+        };
+
+        try {
+            const parsed = JSON.parse(msg.message);
+            if (parsed && parsed.sc_type) payload = parsed;
+        } catch (error) {}
+
+        const box = document.createElement("div");
+
+        box.className =
+            "message" + (me && msg.sender_id === me.id ? " mine" : "");
+
+        const sender = document.createElement("div");
+        sender.className = "sender";
+
+        sender.textContent =
+            me && msg.sender_id === me.id ? "YOU" : chat.name;
+
+        box.appendChild(sender);
+
+        if (payload.sc_type === "code") {
+            const codeBox = document.createElement("div");
+            codeBox.className = "code-message";
+
+            const header = document.createElement("  <textarea id="codeEditor" spellcheck="false" placeholder="# Write your code here..." oninput="updateLineNumbers()" onscroll="syncLines()"></textarea>
   </div>
   <div class="ide-status"><span id="editorStatus">READY</span><span id="lineStatus">LINES: 1</span></div>
   <div class="ide-bottom">
