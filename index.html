@@ -415,13 +415,23 @@ async function logout(){
 
 async function loadChats(){
  const data=await api("/dm");
- const old=activeChat;
- chats=(data.items||[]).map(u=>({
+ const previousChats=chats;
+ const previousActive=activeChat;
+ const remoteChats=(data.items||[]).map(u=>({
   id:u.user_id,username:u.username,name:u.display_name||u.username,
   last_message:u.last_message||"",messages:[]
  }));
- if(old&&chats.some(c=>c.id===old))activeChat=old;
+
+ // Keep a newly opened conversation locally until the first message
+ // makes it appear in the server's /dm conversation list.
+ const pendingActive=previousChats.find(c=>c.id===previousActive);
+ chats=remoteChats;
+ if(pendingActive&&!chats.some(c=>c.id===pendingActive.id)){
+  chats.unshift(pendingActive);
+ }
+ if(previousActive&&chats.some(c=>c.id===previousActive))activeChat=previousActive;
  else activeChat=chats[0]?.id||null;
+
  renderChats();
  if(activeChat)await refreshActiveChat();
  else renderMessages();
