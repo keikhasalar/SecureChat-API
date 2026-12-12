@@ -414,6 +414,28 @@ const POLL_MS=4000;
 let token=sessionStorage.getItem(TOKEN_KEY)||"";
 let me=null,chats=[],activeChat=null,polling=null,busy=false,savedCodes=[];
 let notificationSeen={};
+let alertAudioContext=null;
+function playFartSound(){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  if(!alertAudioContext)alertAudioContext=new AudioCtx();
+  if(alertAudioContext.state==="suspended")alertAudioContext.resume();
+  const ctx=alertAudioContext,now=ctx.currentTime;
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type="sawtooth";
+  osc.frequency.setValueAtTime(125,now);
+  osc.frequency.exponentialRampToValueAtTime(42,now+0.38);
+  osc.frequency.setValueAtTime(68,now+0.42);
+  osc.frequency.exponentialRampToValueAtTime(38,now+0.68);
+  gain.gain.setValueAtTime(0.0001,now);
+  gain.gain.exponentialRampToValueAtTime(0.22,now+0.035);
+  gain.gain.setValueAtTime(0.18,now+0.35);
+  gain.gain.exponentialRampToValueAtTime(0.0001,now+0.72);
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start(now);osc.stop(now+0.73);
+ }catch(e){console.warn("Alert sound failed:",e);}
+}
 try{savedCodes=JSON.parse(localStorage.getItem(CODE_KEY)||"[]");if(!Array.isArray(savedCodes))savedCodes=[];}catch(e){savedCodes=[];}
 
 async function api(path,options={}){
@@ -574,6 +596,7 @@ function showChatList(){
  document.querySelector(".app").classList.add("mobile-list");
 }
 async function enableNotifications(){
+ try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(AudioCtx){if(!alertAudioContext)alertAudioContext=new AudioCtx();if(alertAudioContext.state==="suspended")await alertAudioContext.resume();playFartSound();}}catch(e){}
  if(!("Notification" in window)){showToast("BROWSER NOTIFICATIONS ARE NOT SUPPORTED");return;}
  try{
   const permission=await Notification.requestPermission();
@@ -586,6 +609,7 @@ function messageKey(msg){
  return String(msg.id||((msg.created_at||"")+"|"+(msg.sender_id||"")+"|"+(msg.message||"")));
 }
 function notifyNewMessage(chat,msg,key){
+ playFartSound();
  const raw=String(msg.message||"New message");
  const body=raw.startsWith("{")?"You received a new message":raw.slice(0,120);
  if("Notification" in window && Notification.permission==="granted"){
