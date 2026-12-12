@@ -38,6 +38,7 @@
 <div style="margin-top:18px"><button class="btn dark" onclick="logout()">خروج از پنل</button></div></div>
 </div></div><div class="toast" id="toast"></div>
 <script>
+window.SAMEN_API = "https://securechat-api.keikhasalar.workers.dev";
 const API=(window.SAMEN_API||"").replace(/\/$/,"");let token=sessionStorage.getItem("samen_admin_token")||"";let activeThread="";
 const $=s=>document.querySelector(s);const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",3500)};
 async function api(path,opts={}){if(!API)throw Error("آدرس Worker هنوز در تنظیمات سایت ثبت نشده است.");const h=opts.headers||{};if(token)h.Authorization="Bearer "+token;if(opts.body&&!(opts.body instanceof FormData))h["Content-Type"]="application/json";const r=await fetch(API+path,{...opts,headers:h});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||"خطا در ارتباط با سرور");return data}
