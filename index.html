@@ -401,16 +401,12 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 }
 
 
-/* Small official-source brand image window */
-.ph-mini-window{position:fixed;right:16px;bottom:16px;z-index:80;width:210px;background:#11151b;border:1px solid #59616c;box-shadow:0 12px 38px #000b;border-radius:4px;overflow:hidden}
-.ph-mini-head{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;background:#1a1f27;color:#aeb8c2;font-size:9px;letter-spacing:1px;border-bottom:1px solid #343b46}
-.ph-mini-head button,.ph-mini-toggle{background:#242a33;color:#dce2e8;border:1px solid #4a535f;padding:4px 7px;font:inherit;cursor:pointer}
-.ph-mini-body{padding:14px 12px;text-align:center}
-.ph-mini-body a{display:block;text-decoration:none}
-.ph-mini-body img{display:block;width:100%;max-width:170px;height:54px;object-fit:contain;margin:0 auto 8px;background:#08090b}
-.ph-mini-body small{display:block;color:#87929e;font-size:8px;line-height:1.5}
-.ph-mini-toggle{position:fixed;right:16px;bottom:16px;z-index:79;display:none;font-size:9px;letter-spacing:1px}
-@media(max-width:650px){.ph-mini-window{right:9px;bottom:9px;width:175px}.ph-mini-body{padding:10px}.ph-mini-body img{height:42px}.ph-mini-toggle{right:9px;bottom:9px}}
+
+.ph-site-ad{padding:0!important;border-color:#55443b;background:#141116}
+.ph-site-ad a{display:block;padding:9px 10px;color:inherit;text-decoration:none}
+.ph-site-ad img{display:block;width:100%;max-width:155px;height:48px;object-fit:contain;margin:8px auto;background:#08090b}
+.ph-site-ad p{text-align:center;color:#e3a34d!important;font-size:9px!important;letter-spacing:1.2px}
+.ph-site-ad a:hover{background:#21191d}
 </style>
 </head>
 
@@ -437,6 +433,14 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 <div class="chat-list" id="chatList"></div>
 <section class="ad-stack" aria-label="Sponsored advertisements">
  <div class="ad-label">SPONSORED // NETWORK ADS</div>
+ <article class="river-ad adult-ad ph-site-ad">
+  <a href="https://www.pornhub.com/" target="_blank" rel="noopener noreferrer" aria-label="Open Pornhub website">
+   <div class="ad-top"><span>EXTERNAL WEBSITE</span><b>ADVERTISEMENT</b></div>
+   <img src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Pornhub-logo.svg" alt="Pornhub" loading="lazy">
+   <p>OPEN WEBSITE ↗</p>
+   <small>18+ · OPENS THE OFFICIAL WEBSITE IN A NEW TAB</small>
+  </a>
+ </article>
  <article class="river-ad darknet-ad">
   <div class="ad-top"><span>ONION / MARKET</span><b>ADVERTISEMENT</b></div>
   <div class="dark-logo">NIGHT<span>MARKET</span></div>
@@ -561,16 +565,7 @@ oninput="updateLineNumbers()" onscroll="syncLines()"></textarea>
 </div>
 
 
-<div class="ph-mini-window" id="phMiniWindow" aria-label="Pornhub brand image panel">
- <div class="ph-mini-head"><span>BRAND IMAGE // EXTERNAL</span><button type="button" onclick="closePhMini()" aria-label="Close">×</button></div>
- <div class="ph-mini-body">
-  <a href="https://www.pornhub.com/" target="_blank" rel="noopener noreferrer" title="Open Pornhub">
-   <img src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Pornhub-logo.svg" alt="Pornhub logo" loading="lazy">
-   <small>BRAND LOGO · SOURCE: PORNHUB.COM</small>
-  </a>
- </div>
-</div>
-<button class="ph-mini-toggle" id="phMiniToggle" type="button" onclick="openPhMini()">[ BRAND IMAGE ]</button>
+
 
 <div class="toast" id="toast"></div>
 
@@ -629,8 +624,7 @@ async function api(path,options={}){
  return data;
 }
 
-function closePhMini(){document.getElementById("phMiniWindow").style.display="none";document.getElementById("phMiniToggle").style.display="block";}
-function openPhMini(){document.getElementById("phMiniWindow").style.display="block";document.getElementById("phMiniToggle").style.display="none";}
+
 
 function authMessage(message){document.getElementById("authNote").textContent=message||"";}
 
