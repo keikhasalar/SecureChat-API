@@ -232,6 +232,57 @@ margin-top:12px;white-space:pre-wrap
 .message{max-width:94%}
 .messages{padding:12px}
 }
+
+/* Mobile app layout */
+@media(max-width:650px){
+ body{height:100dvh;min-height:100dvh;overflow:hidden;font-size:12px}
+ .app{height:100dvh;min-height:100dvh}
+ .app.mobile-list .sidebar{display:flex;width:100%;height:100%;border-right:0}
+ .app.mobile-list .main{display:none}
+ .app.mobile-chat .sidebar{display:none}
+ .app.mobile-chat .main{display:flex;width:100%;height:100%}
+ .brand{padding:14px 16px;text-align:left}
+ .brand h1{font-size:16px;letter-spacing:2px}
+ .brand small{display:block;font-size:9px}
+ .profile{margin:8px 10px;padding:8px 10px;text-align:left}
+ .profile strong,.profile small{display:block;font-size:10px}
+ .section{display:block;padding:9px 13px 5px;font-size:9px}
+ .actions{display:flex;flex-direction:row;padding:0 10px;gap:8px}
+ .actions button{flex:1;padding:9px 7px;font-size:10px}
+ .actions span{display:inline}
+ .chat-list{padding:5px 9px}
+ .chat-item{padding:12px 10px;text-align:left;margin-bottom:4px}
+ .chat-item strong{display:block;font-size:12px}
+ .chat-item small{display:block;font-size:10px}
+ .footer{display:block;padding:8px;font-size:9px}
+ .topbar{height:54px;min-height:54px;padding:0 9px;gap:7px}
+ .top-title strong{font-size:11px;letter-spacing:0}
+ .top-title small{font-size:9px;margin-top:3px}
+ .online{display:none}
+ .topbar>.btn{padding:7px 8px;font-size:9px}
+ .messages{padding:10px;gap:9px}
+ .message{max-width:94%;padding:9px 10px;font-size:12px}
+ .message-text{font-size:12px;line-height:1.55}
+ .composer{padding:7px 8px calc(7px + env(safe-area-inset-bottom))}
+ .composer-inner{gap:4px;padding:4px}
+ .composer input{font-size:12px;padding:8px 5px}
+ .send{padding:9px 10px;font-size:10px}
+ .icon-btn{font-size:16px;padding:5px}
+ .hint{font-size:8px;margin-top:5px}
+ .welcome .symbol{font-size:32px}
+ .welcome h2{font-size:15px;letter-spacing:1px}
+ .auth-card{width:calc(100% - 28px);max-width:390px;padding:20px 16px}
+ .auth-card h1{font-size:20px;letter-spacing:3px}
+ .auth-card input{padding:11px;font-size:13px}
+ .ide{width:100%;height:100%;max-height:100dvh;border-radius:0}
+ .ide-toolbar{flex-wrap:wrap}
+ .ide-toolbar input,.ide-toolbar select{min-width:0;max-width:100%}
+ .ide-bottom{flex-wrap:wrap;gap:5px}
+ .ide-bottom button{flex:1;min-width:42%}
+ #mobileBack{display:inline-block}
+}
+@media(min-width:651px){#mobileBack{display:none}}
+
 </style>
 </head>
 
@@ -261,11 +312,13 @@ margin-top:12px;white-space:pre-wrap
 
 <main class="main">
 <header class="topbar">
+<button class="btn" id="mobileBack" onclick="showChatList()">[ BACK ]</button>
 <div class="top-title">
 <strong id="chatTitle">SECURECHAT TERMINAL</strong>
 <small id="chatSubtitle">SELECT A CONVERSATION</small>
 </div>
 <div class="online">● API CONNECTING</div>
+<button class="btn" id="notificationBtn" onclick="enableNotifications()">[ ALERTS ]</button>
 <button class="btn" onclick="openIDE()">[ IDE ]</button>
 </header>
 
@@ -360,6 +413,7 @@ const CODE_KEY="securechat_saved_codes_v1";
 const POLL_MS=4000;
 let token=sessionStorage.getItem(TOKEN_KEY)||"";
 let me=null,chats=[],activeChat=null,polling=null,busy=false,savedCodes=[];
+let notificationSeen={};
 try{savedCodes=JSON.parse(localStorage.getItem(CODE_KEY)||"[]");if(!Array.isArray(savedCodes))savedCodes=[];}catch(e){savedCodes=[];}
 
 async function api(path,options={}){
@@ -389,12 +443,17 @@ async function startApp(){
  try{
   const data=await api("/me");me=data.user||data;
   document.getElementById("authBg").style.display="none";
+  document.querySelector(".app").classList.toggle("mobile-list",window.matchMedia("(max-width:650px)").matches);
+  document.querySelector(".app").classList.remove("mobile-chat");
   document.getElementById("profileUser").textContent="USER: "+(me.display_name||me.username);
   document.getElementById("connectionStatus").textContent="[ STATUS: AUTHENTICATED ]";
   document.querySelector(".online").textContent="● SECURECHAT API ONLINE";
   await loadChats();
+  await scanIncomingMessages(true);
   if(polling)clearInterval(polling);
-  polling=setInterval(()=>{loadChats().catch(e=>console.warn(e));},POLL_MS);
+  polling=setInterval(async()=>{
+   try{await loadChats();await scanIncomingMessages(false);}catch(e){console.warn(e);}
+  },POLL_MS);
  }catch(e){
   token="";sessionStorage.removeItem(TOKEN_KEY);
   document.getElementById("authBg").style.display="grid";
@@ -405,7 +464,9 @@ async function startApp(){
 async function logout(){
  try{await api("/logout",{method:"POST",body:"{}"});}catch(e){}
  if(polling)clearInterval(polling);
- polling=null;token="";me=null;chats=[];activeChat=null;
+ polling=null;token="";me=null;chats=[];activeChat=null;notificationSeen={};
+ document.querySelector(".app").classList.remove("mobile-chat");
+ document.querySelector(".app").classList.add("mobile-list");
  sessionStorage.removeItem(TOKEN_KEY);
  document.getElementById("authBg").style.display="grid";
  document.getElementById("profileUser").textContent="USER: NOT LOGGED IN";
@@ -449,7 +510,7 @@ function renderChats(){
   const sub=document.createElement("small");
   sub.textContent=chat.last_message||"PRIVATE CONVERSATION";
   item.append(title,sub);
-  item.onclick=async()=>{activeChat=chat.id;renderChats();await refreshActiveChat();};
+  item.onclick=async()=>{activeChat=chat.id;document.querySelector(".app").classList.remove("mobile-list");document.querySelector(".app").classList.add("mobile-chat");renderChats();await refreshActiveChat();};
   list.appendChild(item);
  });
 }
@@ -508,6 +569,60 @@ function escapeHTML(v){
  return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
+function showChatList(){
+ document.querySelector(".app").classList.remove("mobile-chat");
+ document.querySelector(".app").classList.add("mobile-list");
+}
+async function enableNotifications(){
+ if(!("Notification" in window)){showToast("BROWSER NOTIFICATIONS ARE NOT SUPPORTED");return;}
+ try{
+  const permission=await Notification.requestPermission();
+  const button=document.getElementById("notificationBtn");
+  if(button)button.textContent=permission==="granted"?"[ ALERTS ON ]":"[ ALERTS OFF ]";
+  showToast(permission==="granted"?"NOTIFICATIONS ENABLED":"NOTIFICATION PERMISSION NOT GRANTED");
+ }catch(e){showToast("NOTIFICATION ERROR: "+e.message);}
+}
+function messageKey(msg){
+ return String(msg.id||((msg.created_at||"")+"|"+(msg.sender_id||"")+"|"+(msg.message||"")));
+}
+function notifyNewMessage(chat,msg,key){
+ const raw=String(msg.message||"New message");
+ const body=raw.startsWith("{")?"You received a new message":raw.slice(0,120);
+ if("Notification" in window && Notification.permission==="granted"){
+  const n=new Notification("SecureChat · "+chat.name,{body,tag:"securechat-"+key});
+  n.onclick=()=>{window.focus();activeChat=chat.id;document.querySelector(".app").classList.remove("mobile-list");document.querySelector(".app").classList.add("mobile-chat");renderChats();refreshActiveChat();n.close();};
+ }else{
+  showToast("NEW MESSAGE FROM "+chat.name);
+ }
+}
+async function scanIncomingMessages(initial){
+ if(!me||!chats.length)return;
+ for(const chat of chats){
+  try{
+   const data=await api("/dm/"+encodeURIComponent(chat.username)+"/messages");
+   const items=data.items||[];
+   const key=String(chat.id);
+   if(!notificationSeen[key]){
+    notificationSeen[key]=new Set();
+    if(!initial){
+     const latestIncoming=items.filter(msg=>msg.sender_id!==me.id).slice(-1);
+     for(const msg of latestIncoming)notifyNewMessage(chat,msg,key);
+    }
+    for(const msg of items)notificationSeen[key].add(messageKey(msg));
+    continue;
+   }
+   for(const msg of items){
+    const id=messageKey(msg);
+    if(notificationSeen[key].has(id))continue;
+    notificationSeen[key].add(id);
+    if(msg.sender_id!==me.id && !initial)notifyNewMessage(chat,msg,key);
+   }
+   if(notificationSeen[key].size>300){
+    notificationSeen[key]=new Set(items.map(messageKey));
+   }
+  }catch(e){console.warn("Notification scan failed:",chat.username,e);}
+ }
+}
 async function refreshActiveChat(){
  const chat=chats.find(c=>c.id===activeChat);
  if(!chat||busy)return;
@@ -532,7 +647,7 @@ async function newChat(){
    chat={id:found.id,username:found.username,name:found.display_name||found.username,last_message:"",messages:[]};
    chats.unshift(chat);
   }
-  activeChat=chat.id;renderChats();await refreshActiveChat();
+  activeChat=chat.id;document.querySelector(".app").classList.remove("mobile-list");document.querySelector(".app").classList.add("mobile-chat");renderChats();await refreshActiveChat();
  }catch(e){showToast("NEW CHAT FAILED: "+e.message);}
 }
 
