@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-<title>SECURECHAT // TERMINAL</title>
+<title>THE RIVER</title>
 
 <style>
 :root{
@@ -364,7 +364,7 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 <div class="app">
 <aside class="sidebar">
 <div class="brand">
-<h1>THE RIVER // SECURECHAT</h1>
+<h1>THE RIVER</h1>
 <small>// PRIVATE MESSAGING NETWORK</small>
 </div>
 
@@ -381,14 +381,14 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 
 <div class="section">CONVERSATIONS</div>
 <div class="chat-list" id="chatList"></div>
-<div class="footer">SECURECHAT SYSTEM // V1.1</div>
+<div class="footer">THE RIVER // V1.1</div>
 </aside>
 
 <main class="main">
 <header class="topbar">
 <button class="btn" id="mobileBack" onclick="showChatList()">[ BACK ]</button>
 <div class="top-title">
-<strong id="chatTitle">SECURECHAT TERMINAL</strong>
+<strong id="chatTitle">THE RIVER</strong>
 <small id="chatSubtitle">SELECT A CONVERSATION</small>
 </div>
 <div class="online">● API CONNECTING</div>
@@ -398,8 +398,8 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 
 <section class="messages" id="messages">
 <div class="welcome">
-<div class="symbol">[ SC ]</div>
-<h2>SECURECHAT TERMINAL</h2>
+<div class="symbol">[ TR ]</div>
+<h2>THE RIVER</h2>
 <div>WELCOME TO PRIVATE NETWORK</div>
 <div>SELECT A CHAT OR CREATE A NEW ONE</div>
 </div>
@@ -543,7 +543,7 @@ async function startApp(){
   document.querySelector(".app").classList.remove("mobile-chat");
   document.getElementById("profileUser").textContent="USER: "+(me.display_name||me.username);
   document.getElementById("connectionStatus").textContent="[ STATUS: AUTHENTICATED ]";
-  document.querySelector(".online").textContent="● SECURECHAT API ONLINE";
+  document.querySelector(".online").textContent="● THE RIVER SERVER ONLINE";
   await loadChats();
   await scanIncomingMessages(true);
   if(polling)clearInterval(polling);
@@ -615,15 +615,15 @@ function renderMessages(){
  const chat=chats.find(c=>c.id===activeChat);
  const area=document.getElementById("messages");area.innerHTML="";
  if(!chat){
-  area.innerHTML='<div class="welcome"><div class="symbol">[ SC ]</div><h2>SECURECHAT TERMINAL</h2><div>WELCOME TO PRIVATE NETWORK</div><div>CREATE A PRIVATE CHAT TO BEGIN</div></div>';
-  document.getElementById("chatTitle").textContent="SECURECHAT TERMINAL";
+  area.innerHTML='<div class="welcome"><div class="symbol">[ TR ]</div><h2>THE RIVER</h2><div>WELCOME TO PRIVATE NETWORK</div><div>CREATE A PRIVATE CHAT TO BEGIN</div></div>';
+  document.getElementById("chatTitle").textContent="THE RIVER";
   document.getElementById("chatSubtitle").textContent="SELECT A CONVERSATION";
   return;
  }
  document.getElementById("chatTitle").textContent=chat.name;
  document.getElementById("chatSubtitle").textContent="PRIVATE CHAT // @"+chat.username;
  if(!chat.messages.length){
-  area.innerHTML='<div class="welcome"><div class="symbol">[ SC ]</div><h2>'+escapeHTML(chat.name)+'</h2><div>NO MESSAGES FOUND</div><div>START COMMUNICATING</div></div>';
+  area.innerHTML='<div class="welcome"><div class="symbol">[ TR ]</div><h2>'+escapeHTML(chat.name)+'</h2><div>NO MESSAGES FOUND</div><div>START COMMUNICATING</div></div>';
   return;
  }
  chat.messages.forEach(msg=>{
@@ -687,7 +687,7 @@ function notifyNewMessage(chat,msg,key){
  const raw=String(msg.message||"New message");
  const body=raw.startsWith("{")?"You received a new message":raw.slice(0,120);
  if("Notification" in window && Notification.permission==="granted"){
-  const n=new Notification("SecureChat · "+chat.name,{body,tag:"securechat-"+key});
+  const n=new Notification("The River · "+chat.name,{body,tag:"securechat-"+key});
   n.onclick=()=>{window.focus();activeChat=chat.id;document.querySelector(".app").classList.remove("mobile-list");document.querySelector(".app").classList.add("mobile-chat");renderChats();refreshActiveChat();n.close();};
  }else{
   showToast("NEW MESSAGE FROM "+chat.name);
