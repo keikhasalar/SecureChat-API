@@ -564,17 +564,20 @@ oninput="updateLineNumbers()" onscroll="syncLines()"></textarea>
 </div>
 
 
-<div class="river-browser" id="riverBrowser" aria-label="The River search">
+<div class="river-browser" id="riverBrowser" aria-label="The River browser">
  <div class="rb-head">
-  <strong>THE RIVER · GOOGLE SEARCH</strong>
+  <strong>THE RIVER · BROWSER</strong>
+  <button type="button" onclick="riverBrowserBack()" title="Back">←</button>
+  <button type="button" onclick="riverBrowserForward()" title="Forward">→</button>
   <form class="rb-address" onsubmit="riverBrowserGo(event)">
-   <input id="riverBrowserAddress" type="text" inputmode="search" autocomplete="off" placeholder="Search Google or enter a website URL..." aria-label="Search Google or enter URL">
-   <button class="primary" type="submit">SEARCH GOOGLE</button>
+   <input id="riverBrowserAddress" type="text" inputmode="url" autocomplete="off" placeholder="Search Google or enter a website URL..." aria-label="Search Google or enter URL">
+   <button class="primary" type="submit">GO</button>
   </form>
-  <button type="button" onclick="riverBrowserOpenUrl()">OPEN URL ↗</button>
+  <button type="button" onclick="riverBrowserReload()">↻</button>
   <button type="button" onclick="closeRiverBrowser()">CLOSE</button>
  </div>
- <div class="rb-note" id="riverBrowserNote">عبارت موردنظر را بنویس و «SEARCH GOOGLE» را بزن؛ برای باز کردن مستقیم سایت، نشانی آن را وارد کن و «OPEN URL» را بزن. نتیجه در زبانه جدید مرورگر پیش‌فرض باز می‌شود.</div>
+ <iframe class="rb-frame" id="riverBrowserFrame" title="The River web page" referrerpolicy="no-referrer" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>
+ <div class="rb-note" id="riverBrowserNote">جست‌وجو یا نشانی سایت را وارد کن؛ صفحه در همین پنجره نمایش داده می‌شود. بعضی سایت‌ها از نمایش داخل پنجره‌های دیگر جلوگیری می‌کنند.</div>
 </div>
 
 <div class="auth-bg" id="authBg">
@@ -662,33 +665,35 @@ function openRiverBrowser(){
  document.getElementById("riverBrowserAddress")?.focus();
 }
 function closeRiverBrowser(){document.getElementById("riverBrowser")?.classList.remove("open");}
-
-function riverBrowserValue(){
- return (document.getElementById("riverBrowserAddress")?.value||"").trim();
-}
-function riverBrowserSearch(){
- const value=riverBrowserValue();
- if(!value){showToast("TYPE A SEARCH OR WEBSITE ADDRESS");return;}
- const target="https://www.google.com/search?q="+encodeURIComponent(value);
- window.open(target,"_blank","noopener,noreferrer");
-}
-function riverBrowserOpenUrl(){
- let value=riverBrowserValue();
- if(!value){showToast("ENTER A WEBSITE ADDRESS FIRST");return;}
- if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value))value="https://"+value;
- let parsed;
- try{parsed=new URL(value);}catch(e){showToast("INVALID WEBSITE ADDRESS");return;}
- if(!["http:","https:"].includes(parsed.protocol)){showToast("ONLY HTTP AND HTTPS ADDRESSES ARE ALLOWED");return;}
- window.open(parsed.href,"_blank","noopener,noreferrer");
+function riverBrowserValue(){return (document.getElementById("riverBrowserAddress")?.value||"").trim();}
+function riverBrowserNavigate(url){
+ const frame=document.getElementById("riverBrowserFrame");
+ const note=document.getElementById("riverBrowserNote");
+ if(!frame)return;
+ frame.src=url;
+ if(note)note.textContent="LOADING · "+url;
 }
 function riverBrowserGo(event){
  event?.preventDefault();
- const value=riverBrowserValue();
+ const field=document.getElementById("riverBrowserAddress");
+ let value=riverBrowserValue();
  if(!value){showToast("TYPE A SEARCH OR WEBSITE ADDRESS");return;}
  const looksLikeUrl=/^(https?:\/\/|www\.)/i.test(value)||(/^[^\s.]+\.[a-z]{2,}(\/.*)?$/i.test(value));
- if(looksLikeUrl)riverBrowserOpenUrl();
- else riverBrowserSearch();
+ if(looksLikeUrl){
+  if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value))value="https://"+value;
+  let parsed;
+  try{parsed=new URL(value);}catch(e){showToast("INVALID WEBSITE ADDRESS");return;}
+  if(!["http:","https:"].includes(parsed.protocol)){showToast("ONLY HTTP AND HTTPS ADDRESSES ARE ALLOWED");return;}
+  field.value=parsed.href;
+  riverBrowserNavigate(parsed.href);
+ }else{
+  field.value=value;
+  riverBrowserNavigate("https://www.google.com/search?q="+encodeURIComponent(value));
+ }
 }
+function riverBrowserBack(){try{document.getElementById("riverBrowserFrame").contentWindow.history.back();}catch(e){}}
+function riverBrowserForward(){try{document.getElementById("riverBrowserFrame").contentWindow.history.forward();}catch(e){}}
+function riverBrowserReload(){const f=document.getElementById("riverBrowserFrame");try{f.contentWindow.location.reload();}catch(e){if(f?.src)f.src=f.src;}}
 
 function authMessage(message){document.getElementById("authNote").textContent=message||"";}
 
