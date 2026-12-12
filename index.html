@@ -574,6 +574,7 @@ oninput="updateLineNumbers()" onscroll="syncLines()"></textarea>
    <input id="riverBrowserAddress" type="text" inputmode="url" autocomplete="url" placeholder="https://example.com" aria-label="Website address">
    <button type="submit">GO</button>
   </form>
+  <button type="button" onclick="riverBrowserOpenEdge()">OPEN EDGE ↗</button>
   <button type="button" onclick="closeRiverBrowser()">CLOSE</button>
  </div>
  <iframe class="rb-frame" id="riverBrowserFrame" title="Website viewer" referrerpolicy="no-referrer"></iframe>
@@ -666,6 +667,20 @@ function openRiverBrowser(){
  if(field&&!field.value)field.value="https://example.com";
 }
 function closeRiverBrowser(){document.getElementById("riverBrowser")?.classList.remove("open");}
+
+function riverBrowserOpenEdge(){
+ const field=document.getElementById("riverBrowserAddress");
+ let value=(field?.value||"").trim();
+ if(!value){showToast("ENTER A WEBSITE ADDRESS FIRST");return;}
+ if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value))value="https://"+value;
+ let parsed;
+ try{parsed=new URL(value);}catch(e){showToast("INVALID WEBSITE ADDRESS");return;}
+ if(!["http:","https:"].includes(parsed.protocol)){showToast("ONLY HTTP AND HTTPS ADDRESSES ARE ALLOWED");return;}
+ // Windows registers the microsoft-edge: protocol to launch Microsoft Edge.
+ const edgeUrl="microsoft-edge:"+parsed.href;
+ window.location.href=edgeUrl;
+}
+
 function riverBrowserGo(event){
  event?.preventDefault();
  const field=document.getElementById("riverBrowserAddress");
