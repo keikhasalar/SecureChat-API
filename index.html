@@ -357,6 +357,49 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
  .profile{background:#14171d}
 }
 
+
+/* Sponsored-style ad placements */
+.ad-stack{flex-shrink:0;padding:7px 10px 10px;display:grid;gap:7px;border-top:1px solid #292e37;background:#0b0d11}
+.ad-label{font-size:8px;letter-spacing:1.7px;color:#77828e}
+.river-ad{min-width:0;position:relative;overflow:hidden;padding:9px 10px;border:1px solid #343b46;background:linear-gradient(120deg,#171a20,#0c0e12);color:#dce2e8}
+.ad-top{display:flex;justify-content:space-between;gap:6px;color:#8c97a3;font-size:7px;letter-spacing:1px}
+.ad-top b{color:#66717d;font-weight:400}
+.river-ad p{font-size:8px;letter-spacing:1px;margin:5px 0;color:#aab4bf}
+.river-ad small{display:block;color:#78838f;font-size:7px;line-height:1.4;letter-spacing:.5px}
+.darknet-ad{border-color:#55434a;background:linear-gradient(115deg,#21171d,#101116)}
+.dark-logo{font-family:Arial,sans-serif;font-weight:900;font-size:17px;letter-spacing:1px;color:#e5e9ee;margin-top:5px}
+.dark-logo span{color:#c36d78}
+.ad-stamp{position:absolute;right:9px;bottom:8px;color:#c17c84;border:1px solid #71434c;padding:3px 5px;font-size:7px;letter-spacing:1px}
+.adult-ad{border-color:#55443b;background:linear-gradient(115deg,#1c1714,#101116)}
+.ph-logo{font-family:Arial,sans-serif;font-weight:900;font-size:21px;letter-spacing:-1px;color:#f1f1f1;margin:2px 0}
+.ph-logo span{background:#f59b23;color:#111;padding:1px 3px;border-radius:2px;margin-left:1px}
+.privacy-ad{border-color:#394b56;background:linear-gradient(115deg,#121d25,#101116)}
+.privacy-logo{font-family:Arial,sans-serif;font-size:16px;font-weight:800;letter-spacing:1.5px;color:#c8d8e2;margin-top:5px}
+.privacy-logo span{color:#7fa8bd}
+.message-ad-rail{flex-shrink:0;margin-top:auto;padding:12px 0 2px;border-top:1px solid #252b34}
+.message-ad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:7px}
+.compact-ad{min-height:75px}
+.compact-ad .dark-logo{font-size:15px}
+.compact-ad .ph-logo{font-size:19px}
+@media(max-width:650px){
+ .ad-stack{padding:7px;gap:6px}
+ .ad-stack .river-ad{padding:7px}
+ .ad-stack .river-ad p{font-size:7px}
+ .ad-stack .river-ad small{font-size:6px}
+ .ad-stack .dark-logo{font-size:14px}
+ .ad-stack .ph-logo{font-size:17px}
+ .ad-stack .privacy-logo{font-size:13px}
+ .ad-stamp{display:none}
+ .message-ad-grid{grid-template-columns:1fr}
+ .message-ad-rail{padding-top:8px}
+ .compact-ad{min-height:58px}
+}
+@media(min-width:651px) and (max-height:760px){
+ .ad-stack .privacy-ad{display:none}
+ .ad-stack .river-ad{padding:6px 8px}
+ .ad-stack .river-ad p{margin:3px 0}
+}
+
 </style>
 </head>
 
@@ -381,6 +424,28 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 
 <div class="section">CONVERSATIONS</div>
 <div class="chat-list" id="chatList"></div>
+<section class="ad-stack" aria-label="Sponsored advertisements">
+ <div class="ad-label">SPONSORED // NETWORK ADS</div>
+ <article class="river-ad darknet-ad">
+  <div class="ad-top"><span>ONION / MARKET</span><b>ADVERTISEMENT</b></div>
+  <div class="dark-logo">NIGHT<span>MARKET</span></div>
+  <p>THE UNDERGROUND DIRECTORY</p>
+  <small>FICTIONAL DARKNET-STYLE PROMOTION · NO .ONION LINK</small>
+  <div class="ad-stamp">ACCESS // DISCRETION</div>
+ </article>
+ <article class="river-ad adult-ad">
+  <div class="ad-top"><span>18+ BRAND PROMO</span><b>ADVERTISEMENT</b></div>
+  <div class="ph-logo">Porn<span>hub</span></div>
+  <p>PREMIUM ENTERTAINMENT BRAND</p>
+  <small>18+ ONLY · NON-EXPLICIT DISPLAY · UNOFFICIAL MOCK AD</small>
+ </article>
+ <article class="river-ad privacy-ad">
+  <div class="ad-top"><span>PRIVACY / TOOLS</span><b>ADVERTISEMENT</b></div>
+  <div class="privacy-logo">GHOST<span>LINE</span></div>
+  <p>YOUR PRIVACY. YOUR RULES.</p>
+  <small>FICTIONAL PRIVACY SERVICE PROMOTION</small>
+ </article>
+</section>
 <div class="footer">THE RIVER // V1.1</div>
 </aside>
 
@@ -402,6 +467,21 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 <h2>THE RIVER</h2>
 <div>WELCOME TO PRIVATE NETWORK</div>
 <div>SELECT A CHAT OR CREATE A NEW ONE</div>
+</div>
+<div class="message-ad-rail" aria-label="Sponsored advertisements">
+ <div class="ad-label">SPONSORED // PROMOTED PLACEMENTS</div>
+ <div class="message-ad-grid">
+  <article class="river-ad darknet-ad compact-ad">
+   <div class="ad-top"><span>ONION / MARKET</span><b>AD</b></div>
+   <div class="dark-logo">NIGHT<span>MARKET</span></div>
+   <small>FICTIONAL DARKNET-STYLE AD · NO .ONION LINK</small>
+  </article>
+  <article class="river-ad adult-ad compact-ad">
+   <div class="ad-top"><span>18+ BRAND PROMO</span><b>AD</b></div>
+   <div class="ph-logo">Porn<span>hub</span></div>
+   <small>18+ ONLY · NON-EXPLICIT · UNOFFICIAL MOCK AD</small>
+  </article>
+ </div>
 </div>
 </section>
 
