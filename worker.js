@@ -6,7 +6,7 @@ const enc = new TextEncoder();
 function b64(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 async function sign(payload, secret){const key=await crypto.subtle.importKey("raw",enc.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);const body=b64(enc.encode(JSON.stringify(payload)));const sig=b64(await crypto.subtle.sign("HMAC",key,enc.encode(body)));return body+"."+sig}
 async function verify(token,secret){try{const [body,sig]=token.split(".");const key=await crypto.subtle.importKey("raw",enc.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);const expected=b64(await crypto.subtle.sign("HMAC",key,enc.encode(body)));if(sig!==expected)return null;const p=JSON.parse(atob(body.replace(/-/g,"+").replace(/_/g,"/")));return p.exp>Date.now()?p:null}catch{return null}}
-async function admin(req,env){const h=req.headers.get("Authorization")||"";if(!h.startsWith("Bearer "))return false;const p=await verify(h.slice(7),env.ADMIN_TOKEN_SECRET);return !!p?.admin}
+async function admin(req,env){const h=req.headers.get("Authorization")||"";if(!h.startsWith("Bearer "))return false;const p=await verify(h.slice(7),env.ADMIN_TOKEN_SECRET);return !!p?.admin&&p.email===String(env.OWNER_EMAIL||"").toLowerCase()}
 async function body(req){try{return await req.json()}catch{return null}}
 function safeFileName(name){return (name||"file").normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90)}
 export default {
@@ -16,17 +16,19 @@ export default {
   try{
    if(p==="/api/health")return json({ok:true,service:"SAMEN STUDIO API"});
    if(p==="/api/admin/login"&&req.method==="POST"){
-    const b=await body(req);if(!b?.password||b.password!==env.ADMIN_PASSWORD)return fail("رمز عبور نادرست است.",401);
-    const token=await sign({admin:true,exp:Date.now()+8*60*60*1000},env.ADMIN_TOKEN_SECRET);
-    return json({token});
+    const b=await body(req),email=String(b?.email||"").trim().toLowerCase();
+    if(!email||!b?.password||!env.OWNER_EMAIL||!env.ADMIN_PASSWORD||!env.ADMIN_TOKEN_SECRET)return fail("تنظیمات ورود مدیر کامل نیست.",503);
+    if(email!==String(env.OWNER_EMAIL).trim().toLowerCase()||b.password!==env.ADMIN_PASSWORD)return fail("ایمیل یا رمز عبور نادرست است.",401);
+    const token=await sign({admin:true,email,exp:Date.now()+8*60*60*1000},env.ADMIN_TOKEN_SECRET);
+    return json({token,role:"owner"});
    }
    if(p==="/api/projects"&&req.method==="GET"){const {results}=await env.DB.prepare("SELECT id,title,description,status,category,url,media_url,media_type,created_at FROM projects ORDER BY id DESC").all();return json({projects:results})}
    if(p==="/api/settings"&&req.method==="GET"){const {results}=await env.DB.prepare("SELECT setting_key,setting_value FROM settings").all();return json({settings:Object.fromEntries(results.map(x=>[x.setting_key,x.setting_value]))})}
    if(p==="/api/contact"&&req.method==="POST"){const b=await body(req);if(!b?.name||!b?.contact||!b?.message)return fail("لطفاً همه فیلدهای ضروری را تکمیل کنید.");if(String(b.message).length>3000)return fail("متن پیام بیش از حد طولانی است.");await env.DB.prepare("INSERT INTO contacts(name,contact,kind,message,created_at) VALUES(?,?,?,?,?)").bind(String(b.name).slice(0,80),String(b.contact).slice(0,120),String(b.kind||"سایر").slice(0,60),String(b.message).slice(0,3000),now()).run();return json({ok:true})}
    if(p.startsWith("/api/chat/")&&req.method==="GET"){const id=decodeURIComponent(p.slice(10));if(!/^[a-zA-Z0-9-]{10,80}$/.test(id))return fail("شناسه گفت‌وگو نامعتبر است.");const {results}=await env.DB.prepare("SELECT sender,message,created_at FROM chat_messages WHERE chat_id=? ORDER BY id ASC LIMIT 150").bind(id).all();return json({messages:results})}
-   if(p==="/api/chat"&&req.method==="POST"){const b=await body(req);if(!b?.chat_id||!b?.message||String(b.message).length>1500)return fail("پیام نامعتبر است.");const sender=b.sender==="admin"&&await admin(req,env)?"admin":"visitor";if(b.sender==="admin"&&sender!=="admin")return fail("دسترسی مدیر لازم است.",401);const id=String(b.chat_id);if(!/^[a-zA-Z0-9-]{10,80}$/.test(id))return fail("شناسه گفت‌وگو نامعتبر است.");await env.DB.prepare("INSERT INTO chat_messages(chat_id,sender,message,created_at) VALUES(?,?,?,?)").bind(id,sender,String(b.message).slice(0,1500),now()).run();return json({ok:true})}
+   if(p==="/api/chat"&&req.method==="POST"){const b=await body(req);if(!b?.chat_id||!b?.message||String(b.message).length>1500)return fail("پیام نامعتبر است.");const id=String(b.chat_id);if(!/^[a-zA-Z0-9-]{10,80}$/.test(id))return fail("شناسه گفت‌وگو نامعتبر است.");if(b.sender==="admin"&&!await admin(req,env))return fail("دسترسی مدیر لازم است.",401);const sender=b.sender==="admin"?"admin":"visitor";await env.DB.prepare("INSERT INTO chat_messages(chat_id,sender,message,created_at) VALUES(?,?,?,?)").bind(id,sender,String(b.message).slice(0,1500),now()).run();return json({ok:true})}
    if(p.startsWith("/api/admin/")){
-    if(!await admin(req,env))return fail("ابتدا وارد پنل مدیریت شوید.",401);
+    if(!await admin(req,env))return fail("ابتدا با حساب رئیس سایت وارد شوید.",401);
     if(p==="/api/admin/projects"&&req.method==="GET"){const {results}=await env.DB.prepare("SELECT * FROM projects ORDER BY id DESC").all();return json({projects:results})}
     if(p==="/api/admin/projects"&&req.method==="POST"){const b=await body(req);if(!b?.title||!b?.description)return fail("عنوان و توضیحات الزامی است.");const status=b.status==="ongoing"?"ongoing":"completed";const r=await env.DB.prepare("INSERT INTO projects(title,description,status,category,url,media_url,media_type,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(String(b.title).slice(0,120),String(b.description).slice(0,3000),status,String(b.category||"").slice(0,50),String(b.url||"").slice(0,500),String(b.media_url||"").slice(0,1000),String(b.media_type||"").slice(0,100),now()).run();return json({ok:true,id:r.meta.last_row_id})}
     if(p.startsWith("/api/admin/projects/")&&req.method==="DELETE"){const id=Number(p.split("/").pop());if(!Number.isInteger(id))return fail("شناسه نامعتبر است.");await env.DB.prepare("DELETE FROM projects WHERE id=?").bind(id).run();return json({ok:true})}
