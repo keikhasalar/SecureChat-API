@@ -312,7 +312,7 @@ margin-top:12px;white-space:pre-wrap
 
 <main class="main">
 <header class="topbar">
-<button class="btn" id="mobileBack" onclick="showChatList()" style="display:none">[ BACK ]</button>
+<button class="btn" id="mobileBack" onclick="showChatList()">[ BACK ]</button>
 <div class="top-title">
 <strong id="chatTitle">SECURECHAT TERMINAL</strong>
 <small id="chatSubtitle">SELECT A CONVERSATION</small>
@@ -585,6 +585,16 @@ async function enableNotifications(){
 function messageKey(msg){
  return String(msg.id||((msg.created_at||"")+"|"+(msg.sender_id||"")+"|"+(msg.message||"")));
 }
+function notifyNewMessage(chat,msg,key){
+ const raw=String(msg.message||"New message");
+ const body=raw.startsWith("{")?"You received a new message":raw.slice(0,120);
+ if("Notification" in window && Notification.permission==="granted"){
+  const n=new Notification("SecureChat · "+chat.name,{body,tag:"securechat-"+key});
+  n.onclick=()=>{window.focus();activeChat=chat.id;document.querySelector(".app").classList.remove("mobile-list");document.querySelector(".app").classList.add("mobile-chat");renderChats();refreshActiveChat();n.close();};
+ }else{
+  showToast("NEW MESSAGE FROM "+chat.name);
+ }
+}
 async function scanIncomingMessages(initial){
  if(!me||!chats.length)return;
  for(const chat of chats){
@@ -593,22 +603,19 @@ async function scanIncomingMessages(initial){
    const items=data.items||[];
    const key=String(chat.id);
    if(!notificationSeen[key]){
-    notificationSeen[key]=new Set(items.map(messageKey));
+    notificationSeen[key]=new Set();
+    if(!initial){
+     const latestIncoming=items.filter(msg=>msg.sender_id!==me.id).slice(-1);
+     for(const msg of latestIncoming)notifyNewMessage(chat,msg,key);
+    }
+    for(const msg of items)notificationSeen[key].add(messageKey(msg));
     continue;
    }
    for(const msg of items){
     const id=messageKey(msg);
     if(notificationSeen[key].has(id))continue;
     notificationSeen[key].add(id);
-    if(msg.sender_id!==me.id && !initial){
-     const body=String(msg.message||"New message").startsWith("{")?"You received a new message":String(msg.message||"New message").slice(0,120);
-     if("Notification" in window && Notification.permission==="granted"){
-      const n=new Notification("SecureChat · "+chat.name,{body,tag:"securechat-"+key});
-      n.onclick=()=>{window.focus();activeChat=chat.id;document.querySelector(".app").classList.remove("mobile-list");document.querySelector(".app").classList.add("mobile-chat");renderChats();refreshActiveChat();n.close();};
-     }else{
-      showToast("NEW MESSAGE FROM "+chat.name);
-     }
-    }
+    if(msg.sender_id!==me.id && !initial)notifyNewMessage(chat,msg,key);
    }
    if(notificationSeen[key].size>300){
     notificationSeen[key]=new Set(items.map(messageKey));
