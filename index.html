@@ -420,6 +420,43 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 .rb-note{flex:1;display:grid;place-items:center;padding:24px;color:#aab4c0;text-align:center;font-size:13px;line-height:1.8}
 @media(max-width:650px){.river-browser{inset:0}.rb-head{gap:6px;padding:9px}.rb-head strong{width:100%}.rb-address{min-width:100%;order:2}.rb-head button{padding:9px 10px;font-size:11px}}
 
+
+/* Composer and conversation polish */
+.messages{scrollbar-width:thin;scrollbar-color:#414955 transparent;scroll-behavior:smooth}
+.messages::-webkit-scrollbar,.chat-list::-webkit-scrollbar{width:7px}
+.messages::-webkit-scrollbar-thumb,.chat-list::-webkit-scrollbar-thumb{background:#343b46;border-radius:8px}
+.message{padding:13px 15px;line-height:1.65;box-shadow:0 5px 18px #0002;transition:border-color .18s ease,background .18s ease}
+.message.mine{border-left:1px solid #56343b;border-right:3px solid #a34d59}
+.sender{font-weight:700;font-size:10px}
+.message time{font-variant-numeric:tabular-nums}
+.composer{padding:13px 16px max(11px,env(safe-area-inset-bottom));}
+.composer-inner{min-height:56px;gap:7px;padding:6px;border-radius:7px;box-shadow:0 8px 26px #0004}
+.composer-inner:focus-within{border-color:#65717e;box-shadow:0 0 0 2px #aab4bf12,0 8px 26px #0004}
+.composer input{padding:12px 10px;font-size:14px;min-height:42px}
+.composer input::placeholder{letter-spacing:.15px}
+.icon-btn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;border:1px solid transparent;border-radius:5px;transition:background .18s,border-color .18s,color .18s}
+.icon-btn:hover,.icon-btn:focus-visible{background:#1b2028;border-color:#414955;color:#f0dadd;outline:none}
+.attach-btn svg{width:21px;height:21px;display:block}
+.ide-btn{font-size:14px;font-weight:600;letter-spacing:-1px}
+.send{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 17px;border-radius:5px;font-size:10px;font-weight:700;transition:background .18s,border-color .18s,transform .12s}
+.send svg{width:15px;height:15px}
+.send:active{transform:translateY(1px)}
+.send:focus-visible,.icon-btn:focus-visible,.btn:focus-visible{outline:2px solid #aab4bf;outline-offset:2px}
+.hint{margin-top:9px;font-size:9px;letter-spacing:1.1px}
+.hint span{color:#a1aab5;padding:0 3px}
+.chat-item{transition:background .18s,border-color .18s}
+.topbar,.composer,.sidebar{backdrop-filter:blur(12px)}
+@media(max-width:650px){
+ .composer{padding:7px 8px max(8px,env(safe-area-inset-bottom))}
+ .composer-inner{min-height:50px;gap:3px;padding:4px}
+ .composer input{padding:9px 5px;min-height:40px;font-size:16px}
+ .icon-btn{width:35px;height:38px;flex-basis:35px}
+ .attach-btn svg{width:20px;height:20px}
+ .send{min-height:39px;padding:0 11px;gap:5px}
+ .send svg{width:13px;height:13px}
+ .hint{font-size:8px;letter-spacing:.7px}
+}
+
 </style>
 </head>
 
@@ -507,15 +544,15 @@ body{background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-ser
 
 <footer class="composer">
 <div class="composer-inner">
-<button class="icon-btn" onclick="openIDE()" title="Open IDE">{ }</button>
-<label class="icon-btn" title="Attach file">
-📎
-<input id="fileInput" type="file" hidden onchange="sendFile(event)">
-</label>
-<input id="messageInput" type="text" inputmode="text" enterkeyhint="send" autocapitalize="sentences" placeholder="TYPE YOUR MESSAGE..." autocomplete="off" aria-label="Type your message">
-<button class="send" onclick="sendMessage()">SEND &gt;</button>
+<button class="icon-btn ide-btn" type="button" onclick="openIDE()" title="Open IDE" aria-label="Open code editor">{ }</button>
+<button class="icon-btn attach-btn" type="button" onclick="document.getElementById('fileInput').click()" title="Attach file" aria-label="Attach file">
+<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 12.5 15.2 5.8a3.1 3.1 0 0 1 4.4 4.4l-8.8 8.8a5 5 0 0 1-7.1-7.1l9.2-9.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m7.1 13.9 8.5-8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+</button>
+<input id="fileInput" type="file" hidden style="display:none" onchange="sendFile(event)" aria-label="Choose a file">
+<input id="messageInput" type="text" inputmode="text" enterkeyhint="send" autocapitalize="sentences" placeholder="Write a message..." autocomplete="off" aria-label="Type your message">
+<button class="send" type="button" onclick="sendMessage()" aria-label="Send message"><span>SEND</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M10 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
-<div class="hint">ENTER = SEND MESSAGE // { } = OPEN CODE IDE</div>
+<div class="hint">ENTER TO SEND <span>·</span> <span>{ }</span> CODE EDITOR <span>·</span> <span>📎</span> ATTACHMENT</div>
 </footer>
 </main>
 </div>
