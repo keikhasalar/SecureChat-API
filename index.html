@@ -763,7 +763,17 @@ function showToast(message){
  t.textContent="[ "+message+" ]";t.style.display="block";
  setTimeout(()=>t.style.display="none",3500);
 }
-document.getElementById("messageInput").addEventListener("keydown",e=>{
+// Android Chrome: focus the message field directly during the user's tap gesture.
+const messageField=document.getElementById("messageInput");
+messageField.addEventListener("pointerdown",()=>{
+ if(messageField.disabled||messageField.readOnly)return;
+ messageField.focus({preventScroll:true});
+});
+messageField.addEventListener("touchend",()=>{
+ if(messageField.disabled||messageField.readOnly)return;
+ messageField.focus({preventScroll:true});
+},{passive:true});
+messageField.addEventListener("keydown",e=>{
  if(e.key==="Enter")sendMessage();
 });
 document.getElementById("codeEditor").addEventListener("keydown",e=>{
