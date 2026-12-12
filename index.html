@@ -469,7 +469,7 @@ oninput="updateLineNumbers()" onscroll="syncLines()"></textarea>
 <p>// PRIVATE MESSAGING NETWORK</p>
 <input id="authUsername" autocomplete="username" placeholder="USERNAME (3-24 CHARACTERS)">
 <input id="authDisplay" autocomplete="name" placeholder="DISPLAY NAME (REGISTER ONLY)">
-<input id="authPassword" type="password" autocomplete="current-password" placeholder="PASSWORD (MINIMUM 8 CHARACTERS)">
+<input id="authPassword" type="password" autocomplete="current-password" placeholder="PASSWORD (MINIMUM 10 CHARACTERS)">
 <div class="auth-actions">
 <button class="btn primary" onclick="authenticate('login')">LOGIN</button>
 <button class="btn" onclick="authenticate('register')">REGISTER</button>
@@ -513,10 +513,24 @@ function playFartSound(){
 try{savedCodes=JSON.parse(localStorage.getItem(CODE_KEY)||"[]");if(!Array.isArray(savedCodes))savedCodes=[];}catch(e){savedCodes=[];}
 
 async function api(path,options={}){
- const headers={"Content-Type":"application/json",...(options.headers||{})};
+ const headers={...(options.headers||{})};
+ // Do not attach Content-Type to GET requests. It is not needed and can
+ // trigger an avoidable CORS preflight on mobile browsers.
+ if(options.body!==undefined && !headers["Content-Type"] && !headers["content-type"]){
+  headers["Content-Type"]="application/json";
+ }
  if(token)headers.Authorization="Bearer "+token;
- const res=await fetch(API+path,{...options,headers});
- const data=await res.json().catch(()=>({}));
+ let res;
+ try{
+  res=await fetch(API+path,{...options,headers,cache:"no-store",mode:"cors"});
+ }catch(error){
+  throw new Error("NETWORK/CORS ERROR: the browser could not reach the API. Check the connection, API availability and CORS settings. "+(error?.message||""));
+ }
+ const raw=await res.text();
+ let data={};
+ try{data=raw?JSON.parse(raw):{};}catch(e){
+  throw new Error("API returned an invalid response (HTTP "+res.status+").");
+ }
  if(!res.ok)throw new Error(data.error||data.message||("HTTP "+res.status));
  return data;
 }
