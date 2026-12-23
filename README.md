@@ -43,3 +43,12 @@
 - `ADMIN_TOKEN_SECRET`: یک کلید تصادفی طولانی و محرمانه برای امضای نشست‌ها
 
 ورود پنل مدیریت اکنون هم ایمیل و هم رمز عبور را بررسی می‌کند. نشست مدیریت پس از ۸ ساعت منقضی می‌شود. بعد از تغییر کد `worker.js`، نسخه جدید Worker باید در Cloudflare Deploy شود. تنظیم این مقادیر و Deploy از داخل GitHub Pages انجام نمی‌شود.
+
+
+## TrendAI Aparat endpoint
+
+A read-only endpoint for the TrendAI project was added to the existing Worker without changing the existing SAMEN STUDIO routes:
+
+- `GET /api/trendai/aparat/trends?category=mostviewed&page=1&limit=30`
+
+It proxies the public Aparat listing server-side and returns the upstream JSON in `data`. It does not fabricate video metrics. The endpoint is available only after this Worker revision is deployed in Cloudflare.
