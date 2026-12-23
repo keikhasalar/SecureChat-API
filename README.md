@@ -1,54 +1,26 @@
-# سامِن استودیو | SAMEN STUDIO
+# TrendAI
 
-وب‌سایت معرفی شرکت، انتشار نمونه‌کار و پروژه‌های در حال توسعه، ثبت سفارش و گفت‌وگوی آنلاین.
+TrendAI یک محصول برای کشف ترندهاست. این مخزن اکنون جایگزین پروژهٔ قبلی SecureChat/SAMEN Studio شده و نسخهٔ اولیه روی ترندهای عمومی آپارات تمرکز دارد.
 
-## ساختار
-- `index.html`: رابط کاربری وب‌سایت (GitHub Pages)
-- `worker.js`: API روی Cloudflare Workers
-- `schema.sql`: ساخت جداول Cloudflare D1
-- `wrangler.toml.example`: نمونه تنظیمات اتصال D1 و R2
+## اجزای پروژه
+- `worker.js`: API روی Cloudflare Workers؛ دریافت سمت سرور برای جلوگیری از مشکل CORS مرورگر.
+- `index.html`: رابط وب TrendAI (قابل انتشار روی GitHub Pages).
+- `.github/workflows/static.yml`: انتشار خودکار رابط وب روی GitHub Pages.
 
-## راه‌اندازی Cloudflare
-این سایت برای API به Worker قبلی شما با نشانی `https://securechat-api.keikhasalar.workers.dev` اشاره می‌کند. برای فعال شدن قابلیت‌های مدیریتی باید کد Worker را با محتوای فایل `worker.js` جایگزین و منابع زیر را متصل کنید:
+## API
+- `GET /api/health`
+- `GET /api/trends?category=mostviewed&page=1&limit=30`
+- مسیر سازگاری: `GET /api/trendai/aparat/trends?category=mostviewed&page=1&limit=30`
 
-1. در Cloudflare یک D1 Database با نام `samen-studio-db` بسازید.
-2. محتوای `schema.sql` را در Console دیتابیس اجرا کنید.
-3. یک R2 Bucket با نام `samen-studio-media` بسازید و دامنه عمومی آن را تنظیم کنید.
-4. کد `worker.js` را در Worker قبلی قرار دهید و Deploy کنید.
-5. در Worker، دو Secret با نام‌های `ADMIN_PASSWORD` و `ADMIN_TOKEN_SECRET` ثبت کنید. رمز قوی و کلید تصادفی طولانی انتخاب کنید.
-6. متغیر `MEDIA_PUBLIC_URL` را برابر دامنه عمومی R2 قرار دهید.
-7. Binding با نام `DB` را به D1 و Binding با نام `MEDIA` را به R2 متصل کنید.
-8. GitHub Pages را برای شاخه `main` و GitHub Actions فعال نگه دارید.
+پارامترها: category از حروف/اعداد/خط تیره/زیرخط تشکیل می‌شود؛ page بین 1 و 100 و limit بین 1 و 40 است. پاسخ upstream آپارات در فیلد `data` برگردانده می‌شود و رابط کاربری تا زمان شناسایی قالب واقعی، فقط فیلدهای واقعاً موجود را نمایش می‌دهد.
 
-## امکانات
-- انتشار و حذف پروژه‌های انجام‌شده و در حال توسعه
-- بارگذاری تصویر و ویدئو روی R2
-- دریافت سفارش و پیام از فرم تماس
-- گفت‌وگوی متنی سایت با ذخیره پیام‌ها
-- پنل مدیر با ورود امن و توکن ۸ ساعته
-- مدیریت لینک پیام‌رسان‌ها و راه‌های ارتباطی
+## استقرار
+1. Worker فعلی Cloudflare را به مخزن `keikhasalar/SecureChat-API` متصل نگه دارید یا کد `worker.js` را در داشبورد Worker جایگزین و Deploy کنید.
+2. رابط وب را از تنظیمات GitHub Pages روی GitHub Actions منتشر کنید. Workflow با هر push به `main` اجرا می‌شود.
+3. آدرس Worker در بالای اسکریپت `index.html` در متغیر `API` تنظیم شده است.
 
-## نکات
-- تا زمانی که D1 و R2 ساخته و به Worker متصل نشده‌اند، فرم‌ها و پنل مدیریت به‌صورت کامل کار نخواهند کرد.
-- رمز مدیر و کلید امضا را در GitHub یا فایل HTML ننویسید؛ فقط در Cloudflare Secrets قرار دهید.
-- محدودیت آپلود این پیاده‌سازی ۸۰ مگابایت است و ممکن است محدودیت‌های پلن Cloudflare نیز اعمال شود.
-
-
-## تنظیم ورود رئیس سایت
-
-برای فعال‌کردن ورود مالک سایت، در Cloudflare Worker این سه مقدار را به‌صورت Secret تنظیم کنید (هیچ‌کدام را داخل GitHub یا فایل‌های عمومی قرار ندهید):
-
-- `OWNER_EMAIL`: ایمیل حساب رئیس سایت
-- `ADMIN_PASSWORD`: رمز عبور حساب رئیس سایت
-- `ADMIN_TOKEN_SECRET`: یک کلید تصادفی طولانی و محرمانه برای امضای نشست‌ها
-
-ورود پنل مدیریت اکنون هم ایمیل و هم رمز عبور را بررسی می‌کند. نشست مدیریت پس از ۸ ساعت منقضی می‌شود. بعد از تغییر کد `worker.js`، نسخه جدید Worker باید در Cloudflare Deploy شود. تنظیم این مقادیر و Deploy از داخل GitHub Pages انجام نمی‌شود.
-
-
-## TrendAI Aparat endpoint
-
-A read-only endpoint for the TrendAI project was added to the existing Worker without changing the existing SAMEN STUDIO routes:
-
-- `GET /api/trendai/aparat/trends?category=mostviewed&page=1&limit=30`
-
-It proxies the public Aparat listing server-side and returns the upstream JSON in `data`. It does not fabricate video metrics. The endpoint is available only after this Worker revision is deployed in Cloudflare.
+## محدودیت‌ها
+- endpoint آپارات غیررسمی و مستندنشده است و ممکن است تغییر کند یا دسترسی را مسدود کند.
+- این نسخه فقط‌خواندنی است؛ ورود، لایک، دنبال‌کردن و آپلود در آپارات ندارد.
+- هیچ ویدیوی ساختگی یا آمار تخمینی نمایش داده نمی‌شود. خطای upstream صریحاً گزارش می‌شود.
+- قبل از استفادهٔ تجاری، شرایط استفادهٔ آپارات و مجاز بودن استفاده از endpoint را بررسی کنید.
