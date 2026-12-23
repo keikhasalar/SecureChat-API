@@ -37,6 +37,21 @@ export default {
     if(p==="/api/admin/chats"&&req.method==="GET"){const {results}=await env.DB.prepare("SELECT chat_id,MAX(id) AS last_id,MAX(created_at) AS updated_at FROM chat_messages GROUP BY chat_id ORDER BY last_id DESC LIMIT 100").all();for(const x of results){const row=await env.DB.prepare("SELECT message FROM chat_messages WHERE id=?").bind(x.last_id).first();x.last_message=row?.message||""}return json({chats:results})}
     if(p==="/api/admin/settings"&&req.method==="PUT"){const b=await body(req);for(const k of ["telegram","messenger","email","social"]){const v=String(b?.[k]||"").slice(0,500);await env.DB.prepare("INSERT INTO settings(setting_key,setting_value) VALUES(?,?) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value").bind(k,v).run()}return json({ok:true})}
    }
+   // TrendAI: read-only public Aparat trends proxy. Existing SAMEN STUDIO routes remain unchanged.
+   if(p==="/api/trendai/aparat/trends"&&req.method==="GET"){
+    const category=u.searchParams.get("category")||"mostviewed";
+    const page=Number(u.searchParams.get("page")||"1");
+    const limit=Number(u.searchParams.get("limit")||"30");
+    if(!/^[a-zA-Z0-9_-]{1,80}$/.test(category))return fail("دسته‌بندی نامعتبر است.");
+    if(!Number.isInteger(page)||page<1||page>100||!Number.isInteger(limit)||limit<1||limit>40)return fail("شماره صفحه یا تعداد نتایج نامعتبر است.");
+    const upstream="https://www.aparat.com/etc/api/videoByCat/cat/"+encodeURIComponent(category)+"?page="+page+"&perpage="+limit;
+    try{
+     const response=await fetch(upstream,{headers:{"Accept":"application/json, text/plain, */*","Referer":"https://www.aparat.com/","User-Agent":"Mozilla/5.0 (compatible; TrendAI/0.1)"}});
+     if(!response.ok)return fail("Aparat upstream returned HTTP "+response.status,502);
+     let data;try{data=await response.json()}catch{return fail("Aparat returned a non-JSON response.",502)}
+     return json({source:"aparat",category,page,limit,fetched_at:now(),data,notice:"Unofficial public Aparat endpoint; upstream schema and availability may change."});
+    }catch(e){return fail("اتصال به آپارات برقرار نشد.",502)}
+   }
    return fail("مسیر پیدا نشد.",404);
   }catch(e){return fail("خطای داخلی سرویس: "+(env.DEBUG==="true"?e.message:"لطفاً بعداً دوباره تلاش کنید."),500)}
  }
