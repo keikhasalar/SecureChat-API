@@ -1,9 +1,11 @@
-name: Deploy TrendAI site and API
+name: Deploy TrendAI site with live Aparat data
 
 on:
   push:
     branches: ["main"]
   workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
 
 permissions:
   contents: read
@@ -23,6 +25,35 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Fetch public Aparat trends
+        run: |
+          python - <<'PY'
+          import json, pathlib, urllib.request, datetime
+          out = pathlib.Path("data")
+          out.mkdir(exist_ok=True)
+          categories = ["mostviewed", "mostliked"]
+          for category in categories:
+              url = f"https://www.aparat.com/etc/api/videoByCat/cat/{category}?page=1&perpage=30"
+              req = urllib.request.Request(url, headers={
+                  "Accept": "application/json, text/plain, */*",
+                  "Referer": "https://www.aparat.com/",
+                  "User-Agent": "Mozilla/5.0 (compatible; TrendAI/1.0)"
+              })
+              with urllib.request.urlopen(req, timeout=25) as response:
+                  raw = response.read().decode("utf-8")
+                  data = json.loads(raw)
+              payload = {
+                  "ok": True,
+                  "source": "Aparat",
+                  "category": category,
+                  "fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                  "data": data
+              }
+              (out / f"{category}.json").write_text(
+                  json.dumps(payload, ensure_ascii=False), encoding="utf-8"
+              )
+              print(f"Fetched {category}")
+          PY
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload TrendAI website
@@ -32,21 +63,3 @@ jobs:
       - name: Deploy TrendAI website
         id: deployment
         uses: actions/deploy-pages@v4
-
-  deploy-worker:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Deploy TrendAI API to Cloudflare
-        if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
-        uses: cloudflare/wrangler-action@v4
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        with:
-          wranglerVersion: "4"
-          command: deploy worker.js --name securechat-api --compatibility-date 2026-12-01
-      - name: Explain skipped API deployment
-        if: ${{ env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == '' }}
-        run: echo "Cloudflare deployment skipped. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in repository Actions secrets when Cloudflare access is available."
