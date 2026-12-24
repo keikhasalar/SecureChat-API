@@ -25,34 +25,41 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Fetch public Aparat trends
+      - name: Fetch public Aparat trends (best effort)
+        continue-on-error: true
         run: |
           python - <<'PY'
-          import json, pathlib, urllib.request, datetime
+          import json, pathlib, urllib.request, datetime, traceback
           out = pathlib.Path("data")
           out.mkdir(exist_ok=True)
           categories = ["mostviewed", "mostliked"]
           for category in categories:
+              target = out / f"{category}.json"
               url = f"https://www.aparat.com/etc/api/videoByCat/cat/{category}?page=1&perpage=30"
-              req = urllib.request.Request(url, headers={
-                  "Accept": "application/json, text/plain, */*",
-                  "Referer": "https://www.aparat.com/",
-                  "User-Agent": "Mozilla/5.0 (compatible; TrendAI/1.0)"
-              })
-              with urllib.request.urlopen(req, timeout=25) as response:
-                  raw = response.read().decode("utf-8")
-                  data = json.loads(raw)
-              payload = {
-                  "ok": True,
-                  "source": "Aparat",
-                  "category": category,
-                  "fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                  "data": data
-              }
-              (out / f"{category}.json").write_text(
-                  json.dumps(payload, ensure_ascii=False), encoding="utf-8"
-              )
-              print(f"Fetched {category}")
+              try:
+                  req = urllib.request.Request(url, headers={
+                      "Accept": "application/json, text/plain, */*",
+                      "Referer": "https://www.aparat.com/",
+                      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
+                  })
+                  with urllib.request.urlopen(req, timeout=25) as response:
+                      raw = response.read().decode("utf-8")
+                      data = json.loads(raw)
+                  payload = {
+                      "ok": True, "source": "Aparat", "category": category,
+                      "fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                      "data": data
+                  }
+                  target.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+                  print(f"Fetched {category}")
+              except Exception as exc:
+                  payload = {
+                      "ok": False, "source": "Aparat", "category": category,
+                      "fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                      "error": f"Aparat fetch failed: {type(exc).__name__}: {exc}"
+                  }
+                  target.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+                  print(payload["error"])
           PY
       - name: Setup Pages
         uses: actions/configure-pages@v5
