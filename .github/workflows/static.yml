@@ -44,6 +44,12 @@ jobs:
               "Referer": "https://www.aparat.com/",
               "Origin": "https://www.aparat.com",
           })
+          try:
+              home = session.get("https://www.aparat.com/home", timeout=30)
+              print("Aparat homepage HTTP", home.status_code, "bytes", len(home.content))
+              print("Homepage contains hot-section label:", "داغ‌ترین‌ها" in home.text)
+          except Exception as exc:
+              print("Aparat homepage request failed:", type(exc).__name__, str(exc))
           for category in categories:
               target = out / f"{category}.json"
               url = f"https://www.aparat.com/etc/api/videoByCat/cat/{category}"
