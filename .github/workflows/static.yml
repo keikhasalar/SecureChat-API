@@ -58,8 +58,18 @@ jobs:
               print("VIDEO_PATH_MATCHES", len(video_paths))
               for path in video_paths[:10]:
                   print("VIDEO_PATH_SNIPPET", path[:260])
-              hrefs = re.findall(r'href="([^"]+)"', home.text)
-              print("HREF_SAMPLE", hrefs[:30])
+              scripts = re.findall(r'<script[^>]+src="([^"]+)"', home.text)
+              print("SCRIPT_COUNT", len(scripts))
+              for script_url in scripts[:20]:
+                  if script_url.startswith("/"):
+                      script_url = "https://www.aparat.com" + script_url
+                  try:
+                      js = session.get(script_url, timeout=20).text
+                      hits = re.findall(r'["\']([^"\']*(?:/api/|/etc/api/)[^"\']*)["\']', js)
+                      if hits:
+                          print("JS_API_PATHS", hits[:25])
+                  except Exception as exc:
+                      print("JS_FETCH_ERROR", type(exc).__name__)
           except Exception as exc:
               print("Aparat homepage request failed:", type(exc).__name__, str(exc))
           for category in categories:
