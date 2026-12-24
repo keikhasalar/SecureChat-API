@@ -54,11 +54,12 @@ jobs:
                   print(home.text[max(0, pos-1200):pos+5000])
                   print("HOT_SECTION_HTML_END")
               import re
-              video_paths = re.findall(r'href="([^"]*/v/[^"]+)"', home.text)
-              print("VIDEO_LINKS_FOUND", len(video_paths))
-              for path in video_paths[:8]:
-                  p = home.text.find(path)
-                  print("VIDEO_SNIPPET", home.text[max(0,p-250):p+700])
+              video_paths = re.findall(r'.{0,100}/v/.{0,160}', home.text)
+              print("VIDEO_PATH_MATCHES", len(video_paths))
+              for path in video_paths[:10]:
+                  print("VIDEO_PATH_SNIPPET", path[:260])
+              hrefs = re.findall(r'href="([^"]+)"', home.text)
+              print("HREF_SAMPLE", hrefs[:30])
           except Exception as exc:
               print("Aparat homepage request failed:", type(exc).__name__, str(exc))
           for category in categories:
