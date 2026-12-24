@@ -44,34 +44,6 @@ jobs:
               "Referer": "https://www.aparat.com/",
               "Origin": "https://www.aparat.com",
           })
-          try:
-              home = session.get("https://www.aparat.com/home", timeout=30)
-              print("Aparat homepage HTTP", home.status_code, "bytes", len(home.content))
-              print("Homepage contains hot-section label:", "داغ‌ترین‌ها" in home.text)
-              pos = home.text.rfind("داغ‌ترین‌ها")
-              if pos >= 0:
-                  print("HOT_SECTION_HTML_BEGIN")
-                  print(home.text[max(0, pos-1200):pos+5000])
-                  print("HOT_SECTION_HTML_END")
-              import re
-              video_paths = re.findall(r'.{0,100}/v/.{0,160}', home.text)
-              print("VIDEO_PATH_MATCHES", len(video_paths))
-              for path in video_paths[:10]:
-                  print("VIDEO_PATH_SNIPPET", path[:260])
-              scripts = re.findall(r'<script[^>]+src="([^"]+)"', home.text)
-              print("SCRIPT_COUNT", len(scripts))
-              for script_url in scripts[:20]:
-                  if script_url.startswith("/"):
-                      script_url = "https://www.aparat.com" + script_url
-                  try:
-                      js = session.get(script_url, timeout=20).text
-                      hits = re.findall(r'["\']([^"\']*(?:/api/|/etc/api/)[^"\']*)["\']', js)
-                      if hits:
-                          print("JS_API_PATHS", hits[:25])
-                  except Exception as exc:
-                      print("JS_FETCH_ERROR", type(exc).__name__)
-          except Exception as exc:
-              print("Aparat homepage request failed:", type(exc).__name__, str(exc))
           for category in categories:
               target = out / f"{category}.json"
               url = f"https://www.aparat.com/etc/api/videoByCat/cat/{category}"
