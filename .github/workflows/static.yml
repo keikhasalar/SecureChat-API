@@ -25,7 +25,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install Firefox-profile HTTP client
+      - name: Install Edge-profile HTTP client
         run: python -m pip install --disable-pip-version-check curl-cffi
       - name: Fetch public Aparat trends (best effort)
         continue-on-error: true
@@ -37,7 +37,7 @@ jobs:
           out = pathlib.Path("data")
           out.mkdir(exist_ok=True)
           categories = ["mostviewed", "mostliked"]
-          session = requests.Session(impersonate="firefox")
+          session = requests.Session(impersonate="edge")
           session.headers.update({
               "Accept": "application/json, text/plain, */*",
               "Accept-Language": "fa-IR,fa;q=0.9,en-US;q=0.8,en;q=0.7",
