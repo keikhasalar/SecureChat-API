@@ -28,7 +28,7 @@ footer{border-top:1px solid #ffffff12;color:#758098;padding:22px;text-align:cent
 <pre class="raw" id="raw"></pre>
 </main><footer>TrendAI · نسخهٔ اولیه · داده‌ها از منابع عمومی آپارات دریافت می‌شوند. استفادهٔ تجاری منوط به رعایت شرایط و قوانین منبع است.</footer>
 <script>
-const API="https://securechat-api.keikhasalar.workers.dev";
+const DATA_BASE="./data";
 let category="mostviewed";
 const $=id=>document.getElementById(id);
 function text(v){return v==null?"":String(v)}
@@ -80,16 +80,16 @@ async function load(){
  $("grid").innerHTML='<div class="state"><span class="spinner"></span> در حال دریافت اطلاعات واقعی آپارات...</div>';
  $("statusText").textContent="در حال اتصال";$("dot").classList.remove("live");
  try{
-  const url=API+"/api/trends?category="+encodeURIComponent(category)+"&page=1&limit=30";
-  const res=await fetch(url,{headers:{Accept:"application/json"}});
+  const url=DATA_BASE+"/"+encodeURIComponent(category)+".json";
+  const res=await fetch(url+"?t="+Date.now(),{headers:{Accept:"application/json"}});
   const payload=await res.json();
-  if(!res.ok||payload.ok===false)throw new Error(payload.error||("خطای سرور "+res.status));
+  if(!res.ok||payload.ok===false)throw new Error(payload.error||("خطای دریافت داده "+res.status));
   const items=findVideos(payload.data);
   render(items);$("statusText").textContent="اتصال برقرار";$("dot").classList.add("live");
   $("meta").textContent=items.length?new Intl.NumberFormat("fa-IR").format(items.length)+" ویدیو · دریافت "+new Date(payload.fetched_at||Date.now()).toLocaleTimeString("fa-IR"):"پاسخ دریافت شد؛ قالب داده نیازمند بررسی است";
   $("raw").style.display=items.length?"none":"block";$("raw").textContent=JSON.stringify(payload.data,null,2);
  }catch(e){
-  $("grid").innerHTML="";const box=document.createElement("div");box.className="state";const strong=document.createElement("strong");strong.textContent="دریافت ترندها ناموفق بود";const msg=document.createElement("div");msg.textContent=e.message||"خطای ناشناخته";const hint=document.createElement("p");hint.textContent="هیچ دادهٔ آزمایشی جایگزین نشده است. پس از بررسی اتصال Cloudflare و دسترسی آپارات دوباره تلاش کن.";box.append(strong,msg,hint);$("grid").appendChild(box);$("statusText").textContent="خطا در اتصال";$("meta").textContent="داده‌ای دریافت نشد";$("raw").style.display="none";
+  $("grid").innerHTML="";const box=document.createElement("div");box.className="state";const strong=document.createElement("strong");strong.textContent="دریافت ترندها ناموفق بود";const msg=document.createElement("div");msg.textContent=e.message||"خطای ناشناخته";const hint=document.createElement("p");hint.textContent="هیچ دادهٔ آزمایشی جایگزین نشده است. دریافت خودکار از منبع عمومی آپارات انجام می‌شود." ;box.append(strong,msg,hint);$("grid").appendChild(box);$("statusText").textContent="خطا در اتصال";$("meta").textContent="داده‌ای دریافت نشد";$("raw").style.display="none";
  }
 }
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");category=b.dataset.cat;load()}));
